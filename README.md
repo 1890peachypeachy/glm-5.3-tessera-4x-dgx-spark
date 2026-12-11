@@ -30,7 +30,7 @@ tesserax --model <v1.0+kfly view> serve --manifest bit280-spine-aware --moe tp -
 ```
 
 ## Workload we tune for
-An agent harness (Hermes): mostly **1-2 concurrent chats with very long prompts** (p50 ~93K, p90 ~239K, max ~506K tokens),
+An agent harness (Hermes) with a **256K (262,144-token) context window per agent**: mostly **1-2 concurrent chats with long prompts** (p50 ~93K, p90 ~239K),
 heavy prefix reuse across turns, long tool-call loops. Single-stream decode and warm-turn TTFT matter most.
 
 ## Results so far (decode tok/s, `scripts/bench.py`, thinking off, temp 0, 700 tok)
@@ -54,10 +54,11 @@ heavy prefix reuse across turns, long tool-call loops. Single-stream decode and 
 6. **bit280-spine-aware @ 768K ctx, 8 slots** fits with ~7-9 GB MemAvailable/node. C1 code 81.4, C8 226 tok/s.
 
 7. **`--mtp auto`** (MTP layer 78, depth 15, alongside kfly) is a free win: C1 code +8%, C2 +26%. **`--mtp 3`** wins concurrency (C4 205, C8 254) but halves prose (17 vs 34) — fixed depth wastes verify on low-acceptance text.
-8. **1M ctx OOMs even at 4 slots** — the KV pool size, not slot count, is the limit. 768K is the ceiling at FP8 KV.
+8. **1M ctx OOMs even at 4 slots** — the KV pool size, not slot count, is the limit. 768K is the ceiling at FP8 KV. Our agents only need **256K per request**, so the 768K pool is shared prefix/KV room across slots; the next step is re-sizing `--max-model-len 262144` and spending the freed memory (more KV pool for cross-session reuse, or a higher-precision manifest).
 9. **Hermes-shaped long prompts (`scripts/longctx.py`, synthetic tool logs + needle):** 97K cold prefill 1,315 tok/s, 222K 1,152 tok/s; **warm follow-up TTFT 1.3 s at 222K** (prefix reuse 99.8%); needle found both times.
 
 ## Open questions for reviewers
+- With a hard **256K per-request** cap: best use of the freed memory on 4x GB10 — larger shared KV pool (`--kv-cache-tokens` > max-model-len), more slots, or spending it on a bigger manifest (bit322/bit387-class) while keeping the kfly spine-aware pairing?
 - Closing the **C1 gap** vs gr8: gr8's lead comes from a DSpine2 drafter + n-gram/prompt-lookup drafting. Best way to add these to Tessera's `DualSelector` (`engine/speculate/src/dual.rs`)?
 - kfly on qh280: is acceptance expected to drop, and is there a qh-paired drafter?
 - 1M context on 4x GB10 with qh280: `--kv-dtype int4`/`nvfp4`, fewer slots, or `--kv-store` SSD tier?
