@@ -20,8 +20,8 @@ Weights live on one node and are NFS-exported (NFSv4.2, TCP) over the fabric to 
 `scripts/tess_up.sh <rank> [manifest]` on every node (ranks 1..3 first, rank 0 last). Env knobs: `CTX`, `KV`, `SLOTS`, `EXTRA`, `M`, `DRAFT`.
 Current best line (rank 0):
 ```
-tesserax --model <v1.0+kfly view> serve --manifest qh280 --moe tp --sums arx --sum-wire fp8 --kv-dtype fp8 \
-  --max-model-len 524288 --kv-cache-tokens 524288 --slots 8 --max-batch-rows 8192 --reuse-prefix \
+tesserax --model <v1.0+kfly view> serve --manifest bit280-spine-aware --moe tp --sums arx --sum-wire fp8 --kv-dtype fp8 \
+  --max-model-len 786432 --kv-cache-tokens 786432 --slots 8 --max-batch-rows 8192 --reuse-prefix \
   --sampling-defaults model --draft auto --vision-path <vision> --spec-adaptive --reads direct --read-threads 16 \
   --shape fast_mla_attend:fp8_q=1 --shape fast_mla_attend_64:fp8_q=1,rows=64..16384 \
   --shape trellis_turned:mx8_f16=1,rows=64..16384 --shape trellis_mma:mx8_f16=1,rows=64..16384 \
@@ -39,14 +39,17 @@ heavy prefix reuse across turns, long tool-call loops. Single-stream decode and 
 | Reference: our gr8 v1.8.0 + DSpine2 drafter, bit280, 1M ctx | **94.5** | **43.9** | **91.1** | 79 | 108 | 151 |
 | Tessera bit387 160K, stock recipe | 71.9 | 30.0 | 65.8 | 95.3 | 137.2 | 171.4 |
 | + `--spec-adaptive` | 70.5 | 32.7 | 60.1 | **117.3** | **141.2** | **208.7** |
-| qh280 512K + spec-adaptive | 27.3 (!) | 34.8 | see results/ | | | |
+| qh280 512K + spec-adaptive | 27.3 | 34.8 | 31.5 | 43.6 | 58.8 | 90.5 |
+| qh280 512K, no drafter | 26.4 | 25.7 | 25.7 | | | |
+| **bit280-spine-aware 768K + spec-adaptive (current best)** | **81.4** | 33.9 | 76.8 | 110.6 | **171.0** | **225.7** |
 
 ## Findings
 1. **Load time:** default mmap reads over NFS took ~24 min cold. `--reads direct --read-threads 16` → **~115 s**.
 2. **`--spec-adaptive`** is a big multi-stream win (+23% C2, +22% C8), neutral at C1.
 3. **Kernel tuner (`tesserax tune --target decode`, no spec):** 11 trials, all rejected (0-11% slower). Kindling's GB10 defaults look at the optimum. (`tune` refuses to run on a speculative server.)
 4. **qh280 @ 1M ctx, 8 slots → NVRM OOM** after load. 512K fits with ~20 GB MemAvailable/node.
-5. **qh280 C1 code collapsed to 27 tok/s** vs 70 on bit387 — suspect the kfly drafter's acceptance drops on qh280 (drafter trained/paired against bit387?). Under investigation.
+5. **qh280 + kfly collapses (27 tok/s C1 code).** qh280's *base* decode is fine (26.4 vs 23.3 bit387, no drafter) — kfly taps target hidden layers, and the kfly repo ships `exlr8-manifest-bit280-spine-aware` which keeps the tapped layers at higher precision. qh280 re-quantizes them, so acceptance dies. **Use `bit280-spine-aware` with kfly.**
+6. **bit280-spine-aware @ 768K ctx, 8 slots** fits with ~7-9 GB MemAvailable/node. C1 code 81.4, C8 226 tok/s.
 
 ## Open questions for reviewers
 - Closing the **C1 gap** vs gr8: gr8's lead comes from a DSpine2 drafter + n-gram/prompt-lookup drafting. Best way to add these to Tessera's `DualSelector` (`engine/speculate/src/dual.rs`)?
