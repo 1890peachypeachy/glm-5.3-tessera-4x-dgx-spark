@@ -1,0 +1,58 @@
+# GLM-5.3 on Tessera 0.7.0 — 4x DGX Spark (GB10) — work-in-progress recipe
+
+Status: **experimental, under active tuning (2026-12-11).** Published for outside review ("what would you change?").
+Weights are NOT redistributed here; this repo only holds launch scripts, benchmarks and findings.
+
+## Stack
+- Engine: [kindlingai/tessera](https://github.com/kindlingai/tessera) v0.7.0 (`99820fc1`), prebuilt `tesserax-linux-arm64`
+- Weights: `kindlingai/glm-5.3-exlr8-k2-k3-k4` tag **v1.0** (`52099cbcee`), manifests `bit387` and `qh280`
+- Drafter: `kindlingai/glm-5.3-kfly` (`6392786`) — note it ships its own paired `dense/exlr8-vocab.safetensors`;
+  `scripts/mk_overlay.sh` builds a zero-copy symlink view (base weights + kfly vocab + `drafter/`)
+- Vision: `kindlingai/glm-5.3-vision` (`e480535`)
+- Starting point: [kindlingai/recipes](https://github.com/kindlingai/recipes) `glm-5.3/dgx-spark/4x/exlr8-tessera`
+
+## Topology
+4x DGX Spark (GB10, 128 GB unified), TP4 (`--moe tp`), all-reduce `--sums arx --sum-wire fp8` over **dual-rail RoCE**
+(CX7, two HCAs `rocep1s0f1,roceP2p1s0f1`, 2x 100 GbE via a CRS504). Rank 0 is the API head.
+Weights live on one node and are NFS-exported (NFSv4.2, TCP) over the fabric to the other three.
+
+## Launch
+`scripts/tess_up.sh <rank> [manifest]` on every node (ranks 1..3 first, rank 0 last). Env knobs: `CTX`, `KV`, `SLOTS`, `EXTRA`, `M`, `DRAFT`.
+Current best line (rank 0):
+```
+tesserax --model <v1.0+kfly view> serve --manifest qh280 --moe tp --sums arx --sum-wire fp8 --kv-dtype fp8 \
+  --max-model-len 524288 --kv-cache-tokens 524288 --slots 8 --max-batch-rows 8192 --reuse-prefix \
+  --sampling-defaults model --draft auto --vision-path <vision> --spec-adaptive --reads direct --read-threads 16 \
+  --shape fast_mla_attend:fp8_q=1 --shape fast_mla_attend_64:fp8_q=1,rows=64..16384 \
+  --shape trellis_turned:mx8_f16=1,rows=64..16384 --shape trellis_mma:mx8_f16=1,rows=64..16384 \
+  --shape picked_trellis_moe_prefill:mx8_f16=1 --kernel-cache <dir> --verbs rocep1s0f1,roceP2p1s0f1 \
+  --peers <r0>:29500,<r1>:29500,<r2>:29500,<r3>:29500 --rank N [--host 0.0.0.0 --port 8100]
+```
+
+## Workload we tune for
+An agent harness (Hermes): mostly **1-2 concurrent chats with very long prompts** (p50 ~93K, p90 ~239K, max ~506K tokens),
+heavy prefix reuse across turns, long tool-call loops. Single-stream decode and warm-turn TTFT matter most.
+
+## Results so far (decode tok/s, `scripts/bench.py`, thinking off, temp 0, 700 tok)
+| config | C1 code | C1 prose | C1 JSON | C2 agg | C4 agg | C8 agg |
+|---|---|---|---|---|---|---|
+| Reference: our gr8 v1.8.0 + DSpine2 drafter, bit280, 1M ctx | **94.5** | **43.9** | **91.1** | 79 | 108 | 151 |
+| Tessera bit387 160K, stock recipe | 71.9 | 30.0 | 65.8 | 95.3 | 137.2 | 171.4 |
+| + `--spec-adaptive` | 70.5 | 32.7 | 60.1 | **117.3** | **141.2** | **208.7** |
+| qh280 512K + spec-adaptive | 27.3 (!) | 34.8 | see results/ | | | |
+
+## Findings
+1. **Load time:** default mmap reads over NFS took ~24 min cold. `--reads direct --read-threads 16` → **~115 s**.
+2. **`--spec-adaptive`** is a big multi-stream win (+23% C2, +22% C8), neutral at C1.
+3. **Kernel tuner (`tesserax tune --target decode`, no spec):** 11 trials, all rejected (0-11% slower). Kindling's GB10 defaults look at the optimum. (`tune` refuses to run on a speculative server.)
+4. **qh280 @ 1M ctx, 8 slots → NVRM OOM** after load. 512K fits with ~20 GB MemAvailable/node.
+5. **qh280 C1 code collapsed to 27 tok/s** vs 70 on bit387 — suspect the kfly drafter's acceptance drops on qh280 (drafter trained/paired against bit387?). Under investigation.
+
+## Open questions for reviewers
+- Closing the **C1 gap** vs gr8: gr8's lead comes from a DSpine2 drafter + n-gram/prompt-lookup drafting. Best way to add these to Tessera's `DualSelector` (`engine/speculate/src/dual.rs`)?
+- kfly on qh280: is acceptance expected to drop, and is there a qh-paired drafter?
+- 1M context on 4x GB10 with qh280: `--kv-dtype int4`/`nvfp4`, fewer slots, or `--kv-store` SSD tier?
+- `lowering fell off fast path (149 fallback sites ... prefill rows=8192)` — worth chasing?
+- Any reason to prefer `--sums grid/p2p` over `arx` on dual-rail RoCE?
+
+License: MIT (scripts/docs only). Weights are under their own upstream licenses.
