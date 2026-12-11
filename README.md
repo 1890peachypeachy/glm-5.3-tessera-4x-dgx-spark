@@ -22,7 +22,7 @@ Current best line (rank 0):
 ```
 tesserax --model <v1.0+kfly view> serve --manifest bit280-spine-aware --moe tp --sums arx --sum-wire fp8 --kv-dtype fp8 \
   --max-model-len 786432 --kv-cache-tokens 786432 --slots 8 --max-batch-rows 8192 --reuse-prefix \
-  --sampling-defaults model --draft auto --vision-path <vision> --spec-adaptive --reads direct --read-threads 16 \
+  --sampling-defaults model --draft auto --vision-path <vision> --spec-adaptive --mtp auto --reads direct --read-threads 16 \
   --shape fast_mla_attend:fp8_q=1 --shape fast_mla_attend_64:fp8_q=1,rows=64..16384 \
   --shape trellis_turned:mx8_f16=1,rows=64..16384 --shape trellis_mma:mx8_f16=1,rows=64..16384 \
   --shape picked_trellis_moe_prefill:mx8_f16=1 --kernel-cache <dir> --verbs rocep1s0f1,roceP2p1s0f1 \
@@ -41,7 +41,9 @@ heavy prefix reuse across turns, long tool-call loops. Single-stream decode and 
 | + `--spec-adaptive` | 70.5 | 32.7 | 60.1 | **117.3** | **141.2** | **208.7** |
 | qh280 512K + spec-adaptive | 27.3 | 34.8 | 31.5 | 43.6 | 58.8 | 90.5 |
 | qh280 512K, no drafter | 26.4 | 25.7 | 25.7 | | | |
-| **bit280-spine-aware 768K + spec-adaptive (current best)** | **81.4** | 33.9 | 76.8 | 110.6 | **171.0** | **225.7** |
+| bit280-spine-aware 768K + spec-adaptive | 81.4 | 33.9 | 76.8 | 110.6 | 171.0 | 225.7 |
+| **+ `--mtp auto` (kfly+MTP dual selector) — current default** | **87.6** | 34.0 | 77.1 | **139.6** | 170.0 | 238.6 |
+| + `--mtp 3` instead (concurrency-tuned) | 87.8 | 17.6 (!) | 79.4 | 160.2 | 204.7 | 253.9 |
 
 ## Findings
 1. **Load time:** default mmap reads over NFS took ~24 min cold. `--reads direct --read-threads 16` → **~115 s**.
@@ -50,6 +52,10 @@ heavy prefix reuse across turns, long tool-call loops. Single-stream decode and 
 4. **qh280 @ 1M ctx, 8 slots → NVRM OOM** after load. 512K fits with ~20 GB MemAvailable/node.
 5. **qh280 + kfly collapses (27 tok/s C1 code).** qh280's *base* decode is fine (26.4 vs 23.3 bit387, no drafter) — kfly taps target hidden layers, and the kfly repo ships `exlr8-manifest-bit280-spine-aware` which keeps the tapped layers at higher precision. qh280 re-quantizes them, so acceptance dies. **Use `bit280-spine-aware` with kfly.**
 6. **bit280-spine-aware @ 768K ctx, 8 slots** fits with ~7-9 GB MemAvailable/node. C1 code 81.4, C8 226 tok/s.
+
+7. **`--mtp auto`** (MTP layer 78, depth 15, alongside kfly) is a free win: C1 code +8%, C2 +26%. **`--mtp 3`** wins concurrency (C4 205, C8 254) but halves prose (17 vs 34) — fixed depth wastes verify on low-acceptance text.
+8. **1M ctx OOMs even at 4 slots** — the KV pool size, not slot count, is the limit. 768K is the ceiling at FP8 KV.
+9. **Hermes-shaped long prompts (`scripts/longctx.py`, synthetic tool logs + needle):** 97K cold prefill 1,315 tok/s, 222K 1,152 tok/s; **warm follow-up TTFT 1.3 s at 222K** (prefix reuse 99.8%); needle found both times.
 
 ## Open questions for reviewers
 - Closing the **C1 gap** vs gr8: gr8's lead comes from a DSpine2 drafter + n-gram/prompt-lookup drafting. Best way to add these to Tessera's `DualSelector` (`engine/speculate/src/dual.rs`)?
