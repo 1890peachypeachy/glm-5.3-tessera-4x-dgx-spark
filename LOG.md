@@ -130,3 +130,18 @@ Recall passed: 100,075 input tokens (2 cached), 74.26 s wall. Mixed wave (19 row
 ## Round 13c — solo prose draft caps rejected, 2026-12-12 PT
 
 0004 plus experimental solo-only DFlash truncation after drafting, before suffix stitching. Same binary, fixed order adaptive / cap 4 / cap 2. Three solo samples per arm. Median solo tok/s 35.365 / 30.969 / 34.550; mixed aggregate 37.663 / 40.471 / 40.529. End-of-run reductions 0 / 145 / 751 confirm engagement somewhere in each capped run. Median writer gaps 6.062 / 6.058 / 6.117 s, worst 7.176 / 7.142 / 7.163 s. No solo win; overlapping samples and order effects preclude claiming a mixed improvement. Keep 0004. This did not test reducing draft generation cost itself.
+
+## Round 13d — restored 0004, three synthetic decode passes
+
+`scripts/bench.py`, same warm server, 27 requests per pass. C1 figures are medians of three within-pass medians; C2/4/8 are aggregate code throughput. No output grading in this screen.
+
+| tok/s | pass 1 | pass 2 | pass 3 | median |
+|---|---:|---:|---:|---:|
+| Code |91.4|90.0|91.2|91.2|
+| Prose |37.6|37.9|37.8|37.8|
+| JSON |82.3|85.0|84.6|84.6|
+| C2 |136.5|143.8|144.0|143.8|
+| C4 |185.7|180.4|185.9|185.7|
+| C8 |251.5|265.5|227.1|251.5|
+
+C8 varied considerably. Not evidence of a matched gr8 win or production readiness.
