@@ -116,3 +116,9 @@ Same settings as Round 10b, patched arm first, then stock control, then restore.
 ## Current best Tessera configuration (not gr8 parity)
 
 8bb20627 + 0004 solo-peer, bit280-spine-aware, kfly + auto MTP, FP8 KV, 262144 cap, 655360 pool, 8192 rows, 8 slots. Solo prose ~34 tok/s. Historical gr8 prose 43.9 tok/s (not a matched run). Open blockers before production: strict-reasoning format failures (0/10), no matched gr8 head-to-head.
+
+## Round 13a — 2026-12-12 08:00 PT: solo-peer quality and format control
+
+Same 8bb20627 + 0004 setup as Round 11, no flag change. `scripts/quality/bench.py` at f2b0d0b, thinking off: 80/80 traffic gates clean; tools 50/50, code 10/10, JSON 9/10 (fenced), strict arithmetic 1/10. Wrong arithmetic as well as extra text; no speed credit.
+
+Paired AB then BA over the same ten arithmetic fixtures: A unchanged scored 1/10 both orders. B appended “For this answer output only decimal digits. No units, calculation, punctuation or explanation.” to the system message and scored 0/10 both orders (16 non-integer outputs, 4 length stops). Reject this prompt change. Repeats are not independent. No matched gr8 verdict yet.
