@@ -1,0 +1,26 @@
+--- a/engine/speculate/src/batch_dual/dual_batch.rs
++++ b/engine/speculate/src/batch_dual/dual_batch.rs
+@@ -224,7 +224,22 @@
+         let (rows, packed) = loop {
+             let (rows, mut packed) = pack_prefill(
+                 &mut self.prefilling,
+-                self.core.prefill_chunk,
++                if self.active.is_empty() {
++                    self.core.prefill_chunk
++                } else {
++                    static LIMIT: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
++                    let limit = *LIMIT.get_or_init(|| {
++                        let cap = match std::env::var("LAB_ACTIVE_ROWS").as_deref() {
++                            Ok("512") => 512,
++                            Ok("1024") => 1024,
++                            Ok("2048") => 2048,
++                            _ => self.core.prefill_chunk,
++                        };
++                        eprintln!("lab: dual active rows={cap}");
++                        cap
++                    });
++                    self.core.prefill_chunk.min(limit)
++                },
+                 |_| 0,
+                 |s| {
+                     (

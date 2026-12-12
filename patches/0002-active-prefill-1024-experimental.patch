@@ -1,0 +1,17 @@
+--- a/engine/speculate/src/batch_dual/dual_batch.rs
++++ b/engine/speculate/src/batch_dual/dual_batch.rs
+@@ -224,7 +224,13 @@
+         let (rows, packed) = loop {
+             let (rows, mut packed) = pack_prefill(
+                 &mut self.prefilling,
+-                self.core.prefill_chunk,
++                // Bound head-of-line blocking only while another request decodes.
++                // Leave allocation, draft context and idle prefill geometry alone.
++                if self.active.is_empty() {
++                    self.core.prefill_chunk
++                } else {
++                    self.core.prefill_chunk.min(1024)
++                },
+                 |_| 0,
+                 |s| {
+                     (

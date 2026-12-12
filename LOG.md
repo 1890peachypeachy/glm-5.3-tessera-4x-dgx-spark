@@ -59,3 +59,23 @@ Rows before 16:00 are single runs; from 16:00 on, C1 cells are median of 3.
 | | `TESSERA_DUAL_PROBE=0` | 90.5 | 34.1 | 80.2 | 150.6 | 193.6 | 234.2 | small C1 gain, C8 -8%; within ~noise |
 | | probe 32 + dwell 32 | 88.0 | 29.5 | 78.7 | 144.3 | 202.5 | 238.4 | prose worse. reject |
 | | verdict | | | | | | | **selector cadence is not the C1 lever.** Next: per-concurrency drafter policy (kfly-only at 1 active seq) and a stronger prose drafter |
+
+## Round 8 — mixed-agent screen completed, no promotion
+
+Three trials each; seconds except throughput. Pause = median of each interrupted writer's maximum delivery gap, not per-token latency. Cold = front-edited lookup, warm = stable lookup. See results/wave8-*.jsonl and scripts/wave_summary.py.
+
+| Arm | Solo tok/s | Mixed tok/s | Cold TTFT | Warm TTFT | Pause | Worst pause | Interference wall |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| base8 0.7.0 8192 | 29.94 | 41.21 | 51.61 | 0.233 | 6.03 | 7.06 | 75.00 |
+| new8 0.7.1 8192 | 29.06 | 41.71 | 51.68 | 0.235 | 6.04 | 10.13 | 74.72 |
+| new4 0.7.1 4096 | 28.94 | 38.94 | 55.14 | 0.242 | 3.55 | 4.16 | 81.74 |
+
+Smaller global chunks shorten interruptions but increase total time. No clear release win. The historical gr8 numbers above are not matched baselines: another local DSpine2 run recorded 139.30/189.11 aggregate end-to-end at C4/C8. Do not infer a percentage improvement until matched runs are available.
+
+Round 9: apply 0003 alone to 8bb20627, not on top of 0002. LAB_ACTIVE_ROWS=512/1024/2048 caps only dual packed prefill with active decode; 8192 is the unchanged control. Check the dispatch message on every rank.
+
+The earlier identical AVL prompt waves do not measure independent agent concurrency. The copy-task gap is a single observation, not proof of a selector penalty. Neither batch numerics nor a low acceptance rate was established as the cause of early EOS. No gr8 parity claim.
+
+Stock 0.7.0, bit280-spine-aware, kfly + auto MTP, FP8, 262144 cap, 655360 pool, 8192 batch rows, 8 slots, temp 0.7, thinking off. Trial 1 only: prose 29.94 tok/s solo; mixed code/prose 44.0 aggregate; author interrupted by a cold 77436-token prompt 9.42 tok/s, max delivery gap 7.06 s. Same 77440-token JSON lookup with turn marker at tail vs front: 77416 vs 2 cached; TTFT 0.70 vs 51.74 seconds, both correct. Not a real Hermes replay. See NEXT.md for the matrix.
+
+0002 is an experiment against 8bb20627 (apply check only). It caps packed dual prefill at 1024 rows while another sequence is active. Require measured dispatch, correctness, cold TTFT, mixed wall time and stall reduction before adoption. The existing sliced path in batch_spec/preempt.rs skips distributed ranks.
