@@ -21,8 +21,11 @@ Bar to beat (our gr8 lane, gr8 v1.8.0 + DSpine2, bit280 0.x, 1M ctx): C1 code 94
 | 15:20 | `--mtp 3` | 87.8 | 17.6 | 79.4 | 160.2 | 204.7 | 253.9 | prose halves. **reject as default** |
 | 16:00 | review posted as issues #1-#12 (tracking #12) | | | | | | | |
 | 16:00 | bench now median-of-3 with kernel warmup; `longctx.py` real text; `tess_up.sh` SIGTERM stop | | | | | | | method fix (#1) |
-| 16:20 | 256K cap + `spec:suffix_max=64` | **89.8** | 33.0 | 78.5 | **146.0** | **200.3** | 223.4 | **keep** (#4) |
+| 16:20 | 256K cap + `spec:suffix_max=64` | 89.8 | 33.0 | 78.5 | 146.0 | 200.3 | 223.4 | see 16:50 |
 | 16:30 | `spec:tree_budget=16` | | | | | | | launch rejected the flag (knob not in the `--shape spec:` table) |
 
 \* median of repeat runs; the first cold run was 22.2 (kernel warmup) — see #1.
 Rows before 16:00 are single runs; from 16:00 on, C1 cells are median of 3.
+| 16:50 | 256K cap baseline (no suffix change) | 87.6 | **35.5** | 78.1 | 143.3 | 184.6 | **239.9** | new baseline; **suffix_max=64 is within noise on short prompts** (code +2.5%, prose -7%) — re-judge on long real-text turns |
+| 16:50 | `suffix_max=128` | | | | | | | boot failed: rank join race (ranks >10 s apart after graceful stop). Runner fixed: stop all nodes first, then launch |
+| 17:00 | round 2 queued: base, suf128, suf64+bypass4, suf64+min3, `ttt_lr=10`, `--max-batch-rows 16384`; each run now also does a 100K real-text cold+warm turn | | | | | | | |

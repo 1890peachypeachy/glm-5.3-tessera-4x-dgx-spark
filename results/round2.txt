@@ -1,0 +1,6 @@
+r2-base|bit280-spine-aware|CTX=262144 KV=786432|
+r2-suf128|bit280-spine-aware|CTX=262144 KV=786432|--shape spec:suffix_max=128
+r2-suf64-byp4|bit280-spine-aware|CTX=262144 KV=786432|--shape spec:suffix_max=64 --shape spec:suffix_bypass=4
+r2-suf64-min3|bit280-spine-aware|CTX=262144 KV=786432|--shape spec:suffix_max=64 --shape spec:suffix_min=3
+r2-ttt|bit280-spine-aware|CTX=262144 KV=786432|--shape spec:ttt_lr=10
+r2-mbr16k|bit280-spine-aware|CTX=262144 KV=786432|--max-batch-rows 16384
