@@ -145,3 +145,7 @@ Recall passed: 100,075 input tokens (2 cached), 74.26 s wall. Mixed wave (19 row
 | C8 |251.5|265.5|227.1|251.5|
 
 C8 varied considerably. Not evidence of a matched gr8 win or production readiness.
+
+## Round 13e — thinking toggle, paired arithmetic diagnostic
+
+0004, same ten run-1 reasoning fixtures, temperature zero, 1536 completion tokens both sides. Exact stripped visible answer, stop required, no tool calls. Unlike the 192-token baseline, this diagnostic permits separate reasoning deltas. OFF then ON: 1/10 vs 9/10. ON then OFF: 10/10 vs 1/10. Repeated fixtures, not independent samples. First ON miss finished normally; cause unknown. First aborted probe excluded (drain lag); reruns required exact counts and idle drain. Not a production change or validation of tool compatibility.
