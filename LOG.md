@@ -98,3 +98,9 @@ Stock 0.7.0, bit280-spine-aware, kfly + auto MTP, FP8, 262144 cap, 655360 pool, 
 Restored 0.7.0 (Round 8 base8 configuration), scripts/quality/bench.py tessera quality --run 1 --live. Greedy, thinking disabled, 192 output cap. All 80 fixture traffic checks passed (130 requests). 50/50 two-step simulated tool loops (median 0.841 s, max 1.161 s), 10/10 JSON, 10/10 exact code lines, 0/10 strict integer-only bead problems. Seven ended in the right number but added text; three ended in a wrong number. The final-number check is descriptive, not a revised score. Reject C1 timing: warmup missed correctness. These are template variations, not 80 independent skills. No matched gr8 score yet.
 
 Instrument correction before scoring: model creation time changed on successive GETs. The head-local check uses listener inode with alias, owner, root and context instead. Discarded initial smoke, then repeated it before quality.
+
+## Round 10b — solo peer preference, not a promotion
+
+Round 8 new8 settings, stock 8bb20627 then same source + 0004 only. Three trials per arm. Solo prose decode 28.187 → 33.677 tok/s (+19.5%); mixed aggregate 41.017 → 40.275 (-1.8%). Cold alone 51.86 → 51.83 s. Median writer max gap 6.05 → 6.06 s, worst 7.16 s on both. Policy counter snapshot after smoke and waves: 2074 solo DFlash, 0 solo fallback, 910 shared DFlash, 24 shared MTP. Repeat in reverse order before adoption. Not a gr8 comparison.
+
+Both 0.7.1 arms matched Round 10a strict totals including 0/10 reasoning. Diagnostic concurrency used 250 ms client pacing per request after an unpaced gauge overshoot. Excluding warmup, stock missed two C8 JSON tasks and patched missed one C3 JSON task. No valid scored concurrency wall times. Separate 0.7.0 recall passed one 100075-token prompt in 74.10 s end-to-end; not a capacity guarantee.

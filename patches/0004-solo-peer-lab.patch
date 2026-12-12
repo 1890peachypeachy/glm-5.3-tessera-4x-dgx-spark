@@ -1,0 +1,78 @@
+--- a/engine/speculate/src/batch_dual/dual_batch.rs
++++ b/engine/speculate/src/batch_dual/dual_batch.rs
+@@ -17,6 +17,29 @@
+ use tessera_speculate_core::adaptive::{Mode, SlotRates};
+ use tessera_speculate_draft::{MtpJob, TapJob, flush_mtp};
+ 
++tessera_engine_settings::declare_registry!(DUAL_METRICS = "dual_policy");
++tessera_engine_settings::declare_metric!(SOLO_DF in DUAL_METRICS = Counter "tessera:dual_solo_df_total", "Solo DFlash selections.");
++tessera_engine_settings::declare_metric!(SOLO_FALLBACK in DUAL_METRICS = Counter "tessera:dual_solo_fallback_total", "Solo MTP selections without DFlash room.");
++tessera_engine_settings::declare_metric!(SHARED_DF in DUAL_METRICS = Counter "tessera:dual_shared_df_total", "Shared DFlash selections.");
++tessera_engine_settings::declare_metric!(SHARED_MTP in DUAL_METRICS = Counter "tessera:dual_shared_mtp_total", "Shared MTP selections.");
++tessera_engine_settings::declare_metric!(SWITCHES in DUAL_METRICS = Counter "tessera:dual_switches_total", "Dual drafter changes.");
++tessera_engine_settings::declare_metric!(DF_DRAFTED in DUAL_METRICS = Counter "tessera:dual_df_drafted_total", "DFlash tokens verified without suffix extensions.");
++tessera_engine_settings::declare_metric!(DF_ACCEPTED in DUAL_METRICS = Counter "tessera:dual_df_accepted_total", "DFlash tokens accepted without suffix extensions.");
++tessera_engine_settings::declare_metric!(MTP_DRAFTED in DUAL_METRICS = Counter "tessera:dual_mtp_drafted_total", "MTP tokens verified without suffix extensions.");
++tessera_engine_settings::declare_metric!(MTP_ACCEPTED in DUAL_METRICS = Counter "tessera:dual_mtp_accepted_total", "MTP tokens accepted without suffix extensions.");
++
++fn record_choice(solo: bool, mtp: bool, switched: bool) {
++    match (solo, mtp) {
++        (true, false) => SOLO_DF.add(1),
++        (true, true) => SOLO_FALLBACK.add(1),
++        (false, false) => SHARED_DF.add(1),
++        (false, true) => SHARED_MTP.add(1),
++    };
++    if switched {
++        SWITCHES.add(1);
++    }
++}
++
+ /// Per-sequence DFlash + MTP state during multi-slot dual decoding.
+ pub(crate) struct BatchDfSeq {
+     pub(crate) selector: DualSelector,
+@@ -54,7 +77,8 @@
+     if !can_df {
+         return true;
+     }
+-    if df.rates.mode() != Mode::Prose {
++    // Every other continuing job contributes at least its anchor row.
++    if other_rows == 0 || df.rates.mode() != Mode::Prose {
+         return false;
+     }
+     let use_mtp = df.selector.use_mtp();
+@@ -485,6 +509,7 @@
+         let (d_w, m_w, block, draft_ctx) = (p.d_width, p.m_width, p.block, p.draft_ctx);
+         let total = d_w + m_w;
+         let ranked = self.core.target.rank().is_some();
++        let lead = self.core.target.rank().is_none_or(|r| r == 0);
+         let mut jobs: Vec<DualDfJob> = Vec::with_capacity(s_count);
+         let mut finished = vec![false; s_count];
+         let rule = KeepRule::mtp(ranked, self.exact());
+@@ -503,9 +528,17 @@
+                     if dk == 0 {
+                         ttt.clear_cached([seq.slot]);
+                     } else if df.selector.use_mtp() {
++                        if lead {
++                            MTP_DRAFTED.add(dk as u64);
++                            MTP_ACCEPTED.add(da as u64);
++                        }
+                         df.selector.observe_mtp(dk, da, lp, &committed);
+                         ttt.clear_cached([seq.slot]);
+                     } else {
++                        if lead {
++                            DF_DRAFTED.add(dk as u64);
++                            DF_ACCEPTED.add(da as u64);
++                        }
+                         peer.adaptive.observe(&mut df.rates, dk, da);
+                         df.selector.observe_dflash(dk, da, lp, None, committed[0]);
+                         if !v.fin {
+@@ -574,6 +607,9 @@
+                 let want =
+                     batch_want_mtp(peer, df, can_df, any_dflash, other_rows, self.draft.depth);
+                 let sw = df.selector.set_use_mtp(want);
++                if lead {
++                    record_choice(other_rows == 0, want, sw);
++                }
+                 (want, sw)
+             };
+             any_switched |= switched;
