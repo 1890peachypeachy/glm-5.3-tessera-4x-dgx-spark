@@ -104,3 +104,15 @@ Instrument correction before scoring: model creation time changed on successive 
 Round 8 new8 settings, stock 8bb20627 then same source + 0004 only. Three trials per arm. Solo prose decode 28.187 → 33.677 tok/s (+19.5%); mixed aggregate 41.017 → 40.275 (-1.8%). Cold alone 51.86 → 51.83 s. Median writer max gap 6.05 → 6.06 s, worst 7.16 s on both. Policy counter snapshot after smoke and waves: 2074 solo DFlash, 0 solo fallback, 910 shared DFlash, 24 shared MTP. Repeat in reverse order before adoption. Not a gr8 comparison.
 
 Both 0.7.1 arms matched Round 10a strict totals including 0/10 reasoning. Diagnostic concurrency used 250 ms client pacing per request after an unpaced gauge overshoot. Excluding warmup, stock missed two C8 JSON tasks and patched missed one C3 JSON task. No valid scored concurrency wall times. Separate 0.7.0 recall passed one 100075-token prompt in 74.10 s end-to-end; not a capacity guarantee.
+
+## Round 11 — 2026-12-11 PT: solo-peer 0004, reverse order
+
+Same settings as Round 10b, patched arm first, then stock control, then restore. Solo prose decode 31.07 (stock) vs 34.19 (0004): +10.0%. Round 10b in the other order was +19.5%. The direction holds in both orders; size is 10–20%. Mixed aggregate moved -1.8% then +8.5%: noise. Cold prefill and writer gaps unchanged. 100K recall passed on both arms (70.2 s / 70.3 s). Strict reasoning, C1, C3 and C8 timing remain invalid (reasoning-format failures, same as 10a). Files: `results/solo11*.jsonl`, `results/control11*.jsonl`.
+
+## Round 12 — 2026-12-11 PT: DSpine2 drafter (rejected)
+
+8bb20627 + `patches/0005-dspine2-config-lab.patch` (reads `dspine_config`; unit test passes). DSpine2 checkpoint (no embed/lm_head; borrows from target) loaded in 147 s and served, smoke 4/4 correct, `--draft` confirmed, no MTP. Solo prose decode 20.2 / 20.7 / 23.0 tok/s; mixed aggregate ~27. About 30% below stock and 40% below 0004. Probable cause (not measured): DSpine2 was trained on unquantized GLM-5.3, our target is the bit280 quant. Not pursued further. File: `results/dspine2-ds12a-wave.jsonl`.
+
+## Current best Tessera configuration (not gr8 parity)
+
+8bb20627 + 0004 solo-peer, bit280-spine-aware, kfly + auto MTP, FP8 KV, 262144 cap, 655360 pool, 8192 rows, 8 slots. Solo prose ~34 tok/s. Historical gr8 prose 43.9 tok/s (not a matched run). Open blockers before production: strict-reasoning format failures (0/10), no matched gr8 head-to-head.

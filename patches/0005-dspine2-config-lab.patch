@@ -1,0 +1,71 @@
+diff --git a/engine/models/dense/src/dflash/config.rs b/engine/models/dense/src/dflash/config.rs
+index db6adde..95d4ee3 100644
+--- a/engine/models/dense/src/dflash/config.rs
++++ b/engine/models/dense/src/dflash/config.rs
+@@ -67,6 +67,8 @@ pub(super) const DEFAULT_MARKOV_SHORTLIST: u64 = 256;
+ 
+ const DF: &str = "dflash_config";
+ const BRIDGE: &str = "dflash_config.selected_prefix_code_bridge";
++/// DSpine2 checkpoints name the same adjacent injection bridge `dspine_config`.
++const DSPINE: &str = "dspine_config";
+ 
+ impl ConvConfig {
+     fn read(k: &mut Keys, hidden: u64) -> Option<Self> {
+@@ -103,11 +105,13 @@ impl TieredHeadConfig {
+ impl BridgeConfig {
+     fn read(k: &mut Keys, eps: f32) -> Option<Self> {
+         let [code_size, rank] = (k.group(BRIDGE, ["code_size", "rank"]))
+-            .or_else(|| k.group("kfly_config", ["transfer_rank", "message_size"]))?;
++            .or_else(|| k.group("kfly_config", ["transfer_rank", "message_size"]))
++            .or_else(|| k.group(DSPINE, ["transfer_rank", "message_size"]))?;
+         let top_k = k.or(
+             &[
+                 "dflash_config.selected_prefix_last_write_refine.head_topk",
+                 "kfly_config.top_k",
++                "dspine_config.top_k",
+             ],
+             16u64,
+         );
+@@ -583,7 +587,10 @@ impl Config {
+             sliding_window,
+             causal,
+             conv,
+-            selector,
++            // A bridge drafter ranks candidates through `refine`, never through a selector
++            // lattice (DSpine2 configs still carry the selector keys but ship no
++            // `candidate_selector.*` tensors), so the selector is not declared next to a bridge.
++            selector: selector.filter(|_| bridge.is_none()),
+             bridge,
+             markov,
+             markov_shortlist,
+diff --git a/engine/models/dense/src/dflash/config_test.rs b/engine/models/dense/src/dflash/config_test.rs
+index af758ef..b509b11 100644
+--- a/engine/models/dense/src/dflash/config_test.rs
++++ b/engine/models/dense/src/dflash/config_test.rs
+@@ -259,3 +259,26 @@ fn kfly_reads_config() {
+         assert!(parse(&dv.replace(a, b), &fspec).is_err());
+     }
+ }
++
++#[test]
++fn dspine2_reads_config() {
++    let t_cfg = crate::decoder::Config::toy(1, 24);
++    let spec = TargetSpec {
++        vocab: t_cfg.stack.vocab,
++        hidden: t_cfg.stack.hidden,
++        layers: t_cfg.stack.layers,
++        tied: t_cfg.tied,
++    };
++    let o = Offered::parse("c", r#"{"block_size":4,"hidden_size":16,"intermediate_size":32,"num_attention_heads":2,"num_key_value_heads":2,"head_dim":8,"num_hidden_layers":2,"rms_norm_eps":1e-5,"rope_parameters":{"rope_theta":1e6},"is_causal":false,"use_sliding_window":true,"sliding_window":2048,"dflash_config":{"block_size":4,"conv_group_size":8,"conv_kernel_size":2,"mask_token_id":0,"selector_rank":8,"selector_top_k":4,"target_layer_ids":[0,1]},"dspine_config":{"transfer_rank":16,"message_size":8,"top_k":4,"ce_weight":0.1,"replacement_probability":0.0}}"#).unwrap();
++    let mut k = Keys::new(std::slice::from_ref(&o));
++    let cfg = Config::read(&mut k, &spec, 1, 24);
++    let want = BridgeConfig {
++        code_size: 16,
++        rank: 8,
++        top_k: 4,
++        eps: 1e-5,
++    };
++    assert_eq!(cfg.bridge, Some(want));
++    assert_eq!(cfg.selector, None);
++    assert!(!cfg.causal);
++}
