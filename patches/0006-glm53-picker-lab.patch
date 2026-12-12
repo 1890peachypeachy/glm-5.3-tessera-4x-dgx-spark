@@ -1,0 +1,49 @@
+--- a/frontend/serve/src/lib.rs
++++ b/frontend/serve/src/lib.rs
+@@ -148,4 +148,37 @@
+ /// A prompt, its images, and its thinking budget.
+ type Rendered = (String, Vec<Vec<u8>>, Option<u32>);
++
++// Opt in only on dedicated GLM-5.3 chat workers, not by shared model alias.
++fn glm_picker(effort: Option<&str>, enabled: bool) -> Option<&str> {
++    match (enabled, effort) {
++        (true, Some("minimal")) => Some("low"),
++        (true, Some("medium")) => Some("high"),
++        _ => effort,
++    }
++}
++
++#[cfg(test)]
++mod glm_picker_tests {
++    use super::glm_picker;
++
++    #[test]
++    fn picker_matrix() {
++        for (input, expected) in [
++            ("none", "none"),
++            ("minimal", "low"),
++            ("low", "low"),
++            ("medium", "high"),
++            ("high", "high"),
++            ("xhigh", "xhigh"),
++            ("max", "max"),
++            ("other", "other"),
++        ] {
++            assert_eq!(glm_picker(Some(input), true), Some(expected));
++            assert_eq!(glm_picker(Some(input), false), Some(input));
++        }
++        assert_eq!(glm_picker(None, true), None);
++        assert_eq!(glm_picker(None, false), None);
++    }
++}
+
+ /// The messages as one prompt, by the model's template.
+@@ -178,4 +211,8 @@
+     let effort = m.reasoning_effort.as_deref();
+     let effort = effort.or(kwargs.reasoning_effort.as_deref());
++    let effort = glm_picker(
++        effort,
++        std::env::var("TESSERA_GLM53_PICKER").as_deref() == Ok("1"),
++    );
+     let switch = kwargs.enable_thinking.or(kwargs.thinking);
+     let (mut think, mut effort) =

@@ -1,6 +1,14 @@
-# GLM-5.3 on Tessera 0.7.0 — 4x DGX Spark (GB10) — work-in-progress recipe
+# GLM-5.3 on Tessera — 4x DGX Spark (GB10) — experimental recipe
 
-Status: **experimental, under active tuning (2026-12-11).** Published for outside review ("what would you change?").
+**2026-12-12:** The Round 13 candidate is `8bb20627` + `0004`, bit280-spine-aware, KFly + auto MTP, 262144 context, 655360 FP8 KV pool, eight slots and 8192 batch rows. See [measured results](LOG.md). The stack below describes the original 0.7.0 baseline, not a production recommendation.
+
+### Hermes reasoning picker — draft, not deployed
+
+[0006](patches/0006-glm53-picker-lab.patch) is an optional patch against `kindlingai/tessera` at `8bb20627`, alongside `0004`. Apply with `git apply` in the engine checkout and rebuild. Set `TESSERA_GLM53_PICKER=1` only for the dedicated GLM-5.3 test server; omit it to retain upstream behavior. No Hermes edits. This targets explicit Chat Completions requests only, not Responses, Messages or server defaults.
+
+Hermes sends `reasoning_effort`. The gr8 reference maps minimal/low → Low, medium/high → High, xhigh/max → Max, none → off. Unpatched Tessera treated minimal as off in a direct probe. The shipped template defaults unrecognized effort names to Max, so medium → Max is inferred, not yet proven by a render trace. The patch normalizes minimal and medium before `choose_effort`; xhigh relies on the template's Max fallback.
+
+**Codex handoff:** Verify rendered effort and final thinking state across all seven values, omitted effort, explicit on/off conflicts, nested kwargs, guided output and flag-off behavior. Add integration coverage, then compare fresh arithmetic, JSON, code and tool calls against gr8 at matched budgets. Round 13e's 19/20 vs 2/20 was a boolean toggle on repeated fixtures, not a picker test. Do not relax exact scoring or assume throughput implies correctness.
 Weights are NOT redistributed here; this repo only holds launch scripts, benchmarks and findings.
 
 ## Stack
