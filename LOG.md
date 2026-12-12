@@ -92,3 +92,9 @@ Stock 0.7.0, bit280-spine-aware, kfly + auto MTP, FP8, 262144 cap, 655360 pool, 
 |512|0.93|1.37|102.53|114.14|51.92|0.269|40.93|
 
 2048 merits a reverse-order repeat for responsiveness, not a default change. Every cap increased time to finish both jobs. Even 512 exceeded one second in the worst trial. Independent short mixed rates do not measure this long-reader cost. No gr8 comparison here.
+
+## Round 10a — 2026-12-11 PT: original Tessera quality baseline
+
+Restored 0.7.0 (Round 8 base8 configuration), scripts/quality/bench.py tessera quality --run 1 --live. Greedy, thinking disabled, 192 output cap. All 80 fixture traffic checks passed (130 requests). 50/50 two-step simulated tool loops (median 0.841 s, max 1.161 s), 10/10 JSON, 10/10 exact code lines, 0/10 strict integer-only bead problems. Seven ended in the right number but added text; three ended in a wrong number. The final-number check is descriptive, not a revised score. Reject C1 timing: warmup missed correctness. These are template variations, not 80 independent skills. No matched gr8 score yet.
+
+Instrument correction before scoring: model creation time changed on successive GETs. The head-local check uses listener inode with alias, owner, root and context instead. Discarded initial smoke, then repeated it before quality.
