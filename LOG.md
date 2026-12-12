@@ -54,3 +54,8 @@ Rows before 16:00 are single runs; from 16:00 on, C1 cells are median of 3.
 | | short copy task, tok/s (accept, tok/step, ms/step) | | | | | | | no drafter 26.7 · MTP-only 80.7 (0.83, 8.5, 105) · **kfly-only 79.7 (0.88, 8.6, 108)** · default kfly+MTP 62.1 (0.79, 5.9, 96) |
 | | finding | | | | | | | **at C1 the dual selector is costing us**: kfly+MTP is ~22% slower than either drafter alone on a copy task. MTP's value is C2-C8. |
 | | lossless check | | | | | | | drafted outputs diverge from no-draft greedy at near-tie tokens (comment wording at char ~900; at 82K both drafters emit EOS after 35 tokens where no-draft continues). Batch-shape numerics, not garbage — but it means the 82K "16-21 tok/s" in round 5 was measured over 35 tokens and is invalid. |
+| 20:40 | **round 7: own source build (`lab/dual-env`, env overrides for DualSelector)** | | | | | | | |
+| | lab-stock (own build, stock selector) | 87.0 | 32.7 | 79.6 | 139.9 | 193.9 | 255.2 | matches official binary → build is good |
+| | `TESSERA_DUAL_PROBE=0` | 90.5 | 34.1 | 80.2 | 150.6 | 193.6 | 234.2 | small C1 gain, C8 -8%; within ~noise |
+| | probe 32 + dwell 32 | 88.0 | 29.5 | 78.7 | 144.3 | 202.5 | 238.4 | prose worse. reject |
+| | verdict | | | | | | | **selector cadence is not the C1 lever.** Next: per-concurrency drafter policy (kfly-only at 1 active seq) and a stronger prose drafter |

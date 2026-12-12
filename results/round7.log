@@ -1,0 +1,39 @@
+lab-stock mem: 6.5 5.6 
+lab-stock C1 code median 87.0 [88.7, 87.0, 85.1]
+lab-stock C1 prose median 32.7 [31.9, 32.7, 33.9]
+lab-stock C1 json median 79.6 [79.2, 83.0, 79.6]
+lab-stock C2 aggregate 139.9 tok/s
+lab-stock C4 aggregate 193.9 tok/s
+lab-stock C8 aggregate 255.2 tok/s
+lab-stock cold {'prompt': 82057, 'cached': 1, 'ttft': 60.58, 'prefill_tps': 1355, 'dec': 8.8, 'text': 'MAGENTA-4471'}
+lab-stock warm {'prompt': 82592, 'cached': 82060, 'ttft': 1.14, 'prefill_tps': 72596, 'dec': 25.7, 'text': '```python\n"""Agent internals extracted from run_agent.py so it stays focused on AIAgent."""\n\nfrom . import jiter_preload'}
+lab-stock cold {'prompt': 82057, 'cached': 82055, 'ttft': 0.27, 'prefill_tps': 309533, 'dec': 27.5, 'text': 'MAGENTA-4471'}
+lab-stock warm {'prompt': 82592, 'cached': 82590, 'ttft': 0.08, 'prefill_tps': 1019218, 'dec': 31.5, 'text': '```python\ndef _utc_now() -> datetime:\n    """Return the current time in UTC.\n\n    A single helper so every timestamp in '}
+lab-stock cold {'prompt': 82057, 'cached': 82055, 'ttft': 0.09, 'prefill_tps': 921769, 'dec': 29.9, 'text': 'MAGENTA-4471'}
+lab-stock warm {'prompt': 82592, 'cached': 82590, 'ttft': 0.08, 'prefill_tps': 1003842, 'dec': 29.9, 'text': '```python\n"""Agent internals extracted from run_agent.py so it stays focused on AIAgent."""\n\nfrom . import jiter_preload'}
+lab-probe0 mem: 6.6 5.5 
+lab-probe0 C1 code median 90.5 [84.8, 90.5, 90.8]
+lab-probe0 C1 prose median 34.1 [32.0, 34.1, 34.8]
+lab-probe0 C1 json median 80.2 [76.0, 81.9, 80.2]
+lab-probe0 C2 aggregate 150.6 tok/s
+lab-probe0 C4 aggregate 193.6 tok/s
+lab-probe0 C8 aggregate 234.2 tok/s
+lab-probe0 cold {'prompt': 82057, 'cached': 1, 'ttft': 60.64, 'prefill_tps': 1353, 'dec': 8.7, 'text': 'MAGENTA-4471'}
+lab-probe0 warm {'prompt': 82592, 'cached': 82060, 'ttft': 1.13, 'prefill_tps': 73040, 'dec': 24.9, 'text': 'Looking at the tool results, the first Python function is `_utc_now()` in `account_usage.py`:\n\n```python\ndef _utc_now() '}
+lab-probe0 cold {'prompt': 82057, 'cached': 82055, 'ttft': 0.26, 'prefill_tps': 316335, 'dec': 30.4, 'text': 'MAGENTA-4471'}
+lab-probe0 warm {'prompt': 82592, 'cached': 82590, 'ttft': 0.08, 'prefill_tps': 995454, 'dec': 45.6, 'text': '```python\n"""Agent internals extracted from run_agent.py so it stays focused on AIAgent."""\n\nfrom . import jiter_preload'}
+lab-probe0 cold {'prompt': 82057, 'cached': 82055, 'ttft': 0.09, 'prefill_tps': 906155, 'dec': 29.7, 'text': 'MAGENTA-4471'}
+lab-probe0 warm {'prompt': 82592, 'cached': 82590, 'ttft': 0.08, 'prefill_tps': 1021888, 'dec': 28.5, 'text': '```python\n"""Agent internals extracted from run_agent.py so it stays focused on AIAgent."""\n\nfrom . import jiter_preload'}
+lab-probe32 mem: 6.6 5.5 
+lab-probe32 C1 code median 88.0 [83.3, 88.0, 89.4]
+lab-probe32 C1 prose median 29.5 [29.5, 27.9, 29.5]
+lab-probe32 C1 json median 78.7 [78.0, 78.7, 80.7]
+lab-probe32 C2 aggregate 144.3 tok/s
+lab-probe32 C4 aggregate 202.5 tok/s
+lab-probe32 C8 aggregate 238.4 tok/s
+lab-probe32 cold {'prompt': 82057, 'cached': 1, 'ttft': 59.44, 'prefill_tps': 1381, 'dec': 8.4, 'text': 'MAGENTA-4471'}
+lab-probe32 warm {'prompt': 82592, 'cached': 82060, 'ttft': 1.14, 'prefill_tps': 72446, 'dec': 21.2, 'text': '```python\ndef _utc_now() -> datetime:\n    """Return the current time in UTC.\n\n    A small helper so every timestamp in t'}
+lab-probe32 cold {'prompt': 82057, 'cached': 82055, 'ttft': 0.29, 'prefill_tps': 285696, 'dec': 29.1, 'text': 'MAGENTA-4471'}
+lab-probe32 warm {'prompt': 82592, 'cached': 82590, 'ttft': 0.08, 'prefill_tps': 1045667, 'dec': 36.9, 'text': '```python\ndef _utc_now() -> datetime:\n    """Return the current time as a timezone-aware UTC datetime.\n\n    Uses the ``d'}
+lab-probe32 cold {'prompt': 82057, 'cached': 82055, 'ttft': 0.08, 'prefill_tps': 997360, 'dec': 30.5, 'text': 'MAGENTA-4471'}
+lab-probe32 warm {'prompt': 82592, 'cached': 82590, 'ttft': 0.08, 'prefill_tps': 1090281, 'dec': 34.0, 'text': '```python\ndef _utc_now() -> datetime:\n    """Return the current time as a UTC-aware datetime.\n\n    A timezone-aware ``da'}
