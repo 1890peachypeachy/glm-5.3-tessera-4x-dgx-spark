@@ -126,3 +126,7 @@ Paired AB then BA over the same ten arithmetic fixtures: A unchanged scored 1/10
 ## Round 13b — 2026-12-12 08:11 PT: 0004 baseline, no flag change
 
 Recall passed: 100,075 input tokens (2 cached), 74.26 s wall. Mixed wave (19 rows): solo prose 36.31 tok/s; independent mixed 41.86 aggregate, 24.46 s wall. Cold reader during writing: median first token 52.89 s, both done 72.12 s, writer max delivery gap 6.085 s median / 6.099 worst. Stable lookup 0.231 s vs rotated 51.881 s first token. Baseline only; not a matched gr8 win.
+
+## Round 13c — solo prose draft caps rejected, 2026-12-12 PT
+
+0004 plus experimental solo-only DFlash truncation after drafting, before suffix stitching. Same binary, fixed order adaptive / cap 4 / cap 2. Three solo samples per arm. Median solo tok/s 35.365 / 30.969 / 34.550; mixed aggregate 37.663 / 40.471 / 40.529. End-of-run reductions 0 / 145 / 751 confirm engagement somewhere in each capped run. Median writer gaps 6.062 / 6.058 / 6.117 s, worst 7.176 / 7.142 / 7.163 s. No solo win; overlapping samples and order effects preclude claiming a mixed improvement. Keep 0004. This did not test reducing draft generation cost itself.
