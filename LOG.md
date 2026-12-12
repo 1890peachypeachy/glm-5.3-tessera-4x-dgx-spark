@@ -50,3 +50,7 @@ Rows before 16:00 are single runs; from 16:00 on, C1 cells are median of 3.
 | | kfly only (no MTP) | 86.6 | 35.0 | 79.5 | 130.9 | 165.1 | 214.2 | MTP's value is concurrency (+15-20% C2-C8), not C1 |
 | 19:10 | acceptance probe (`scripts/accept.py`, copy-heavy 600-tok rewrite), MTP only | 80.7 short / **60.7 @82K** | | | | | | accept 0.83 → 0.74, tok/step 8.45 → 5.94, ~100 ms/step. **Long-ctx decode is task-dependent, not broken**: the earlier 25 tok/s was a low-acceptance generation task. Agent edits copy from context and stay fast. |
 | 19:15 | round 5: acceptance probe on default / kfly-only / no-drafter | | | | | | | |
+| 19:40 | **round 5/6: acceptance + lossless check** (`scripts/accept.py`, `scripts/same.py`, temp 0, copy-heavy 600-tok task) | | | | | | | |
+| | short copy task, tok/s (accept, tok/step, ms/step) | | | | | | | no drafter 26.7 · MTP-only 80.7 (0.83, 8.5, 105) · **kfly-only 79.7 (0.88, 8.6, 108)** · default kfly+MTP 62.1 (0.79, 5.9, 96) |
+| | finding | | | | | | | **at C1 the dual selector is costing us**: kfly+MTP is ~22% slower than either drafter alone on a copy task. MTP's value is C2-C8. |
+| | lossless check | | | | | | | drafted outputs diverge from no-draft greedy at near-tie tokens (comment wording at char ~900; at 82K both drafters emit EOS after 35 tokens where no-draft continues). Batch-shape numerics, not garbage — but it means the 82K "16-21 tok/s" in round 5 was measured over 35 tokens and is invalid. |

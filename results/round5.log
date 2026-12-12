@@ -1,0 +1,9 @@
+acc-default mem: 6.7 5.7 
+acc-default short 600 tok 9.7s = 62.1 tok/s accept 0.79 tok/step 5.94 ms/step 95.7 raw {'spec_accepted_tokens_total': 498, 'spec_draft_tokens_total': 633, 'spec_verify_steps_total': 101}
+acc-default 82K 35 tok 2.2s = 16.1 tok/s accept 0.57 tok/step 2.92 ms/step 180.7 raw {'spec_accepted_tokens_total': 24, 'spec_draft_tokens_total': 42, 'spec_verify_steps_total': 12}
+acc-kfly mem: 8.3 7.2 
+acc-kfly short 600 tok 7.5s = 79.7 tok/s accept 0.88 tok/step 8.57 ms/step 107.6 raw {'spec_accepted_tokens_total': 527, 'spec_draft_tokens_total': 596, 'spec_verify_steps_total': 70}
+acc-kfly 82K 35 tok 1.6s = 21.2 tok/s accept 0.74 tok/step 4.38 ms/step 206.2 raw {'spec_accepted_tokens_total': 28, 'spec_draft_tokens_total': 38, 'spec_verify_steps_total': 8}
+acc-nodraft mem: 13.8 13.0 
+acc-nodraft short 600 tok 22.5s = 26.7 tok/s accept 0.00 tok/step 600.00 ms/step 22480.6 raw {}
+acc-nodraft 82K 600 tok 24.5s = 24.5 tok/s accept 0.00 tok/step 600.00 ms/step 24485.9 raw {}
