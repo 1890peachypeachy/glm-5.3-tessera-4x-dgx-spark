@@ -1,0 +1,12 @@
+r3-base C1 code median 86.0 [81.4, 87.9, 86.0]
+r3-base C1 prose median 33.6 [30.7, 33.6, 34.0]
+r3-base C1 json median 78.5 [75.5, 80.1, 78.5]
+r3-base C2 aggregate 151.8 tok/s
+r3-base C4 aggregate 195.9 tok/s
+r3-base C8 aggregate 239.4 tok/s
+r3-base cold {'prompt': 82057, 'cached': 1, 'ttft': 59.87, 'prefill_tps': 1371, 'dec': 11.3, 'text': 'MAGENTA-4471'}
+r3-base warm {'prompt': 82592, 'cached': 82060, 'ttft': 1.13, 'prefill_tps': 73284, 'dec': 25.3, 'text': '```python\n"""Agent internals extracted from run_agent.py so it stays focused on AIAgent."""\n\nfrom . import jiter_preload'}
+r3-base cold {'prompt': 82057, 'cached': 82055, 'ttft': 0.27, 'prefill_tps': 301889, 'dec': 29.4, 'text': 'MAGENTA-4471'}
+r3-base warm {'prompt': 82592, 'cached': 82590, 'ttft': 0.09, 'prefill_tps': 894947, 'dec': 30.4, 'text': 'The first Python function in the tool results is `_utc_now` in `account_usage.py`:\n\n```python\ndef _utc_now() -> datetime'}
+r3-base cold {'prompt': 82057, 'cached': 82055, 'ttft': 0.09, 'prefill_tps': 949228, 'dec': 29.2, 'text': 'MAGENTA-4471'}
+r3-base warm {'prompt': 82592, 'cached': 82590, 'ttft': 0.09, 'prefill_tps': 880099, 'dec': 41.6, 'text': 'The first Python function in the tool results is `_utc_now` in `account_usage.py`:\n\n```python\ndef _utc_now() -> datetime'}

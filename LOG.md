@@ -38,3 +38,9 @@ Rows before 16:00 are single runs; from 16:00 on, C1 cells are median of 3.
 | | `--max-batch-rows 16384` | 81.8 | 30.4 | 76.6 | 100.6 | 126.9 | 145.9 | MemAvailable 0.8-1.1 GB, long turn crashed client. **reject** |
 | | note | | | | | | | occasional single prose runs at ~8 tok/s (8.9, 7.8, 19.2) across configs — a recurring stall, investigating |
 | 17:55 | round 3: base vs suffix_min=3 (+/- suffix_max=64), warm long turn x3 | | | | | | | |
+| 18:25 | **round 3** (warm 82K code-rewrite turn x3) | | | | | | | |
+| | r3-base | 86.0 | 33.6 | 78.5 | 151.8 | 195.9 | 239.4 | warm decode 25.3 / 30.4 / 41.6 |
+| | `suffix_max=64` + `suffix_min=3` | 87.1 | 33.3 | 79.9 | 149.2 | 203.2 | 241.8 | warm 28.0 / 29.9 / 45.7 |
+| | `suffix_min=3` only | 87.3 | 34.5 | 81.1 | 142.9 | 192.2 | 238.9 | warm 18.2 / 31.5 / 42.3 |
+| | verdict | | | | | | | **all suffix knobs are noise; flag-level drafter tuning exhausted.** Warm long-ctx decode rises on repeats (suffix cache learns the repeated answer), so first-time decode at 82K ≈ 25-30 tok/s (gr8 ~31-32 solo at 128K+ on live traffic). Prose stall (one ~8 tok/s run) recurred. |
+| 18:30 | round 4 (#5 diagnosis): no drafter vs kfly-only vs MTP-only, short + 82K | | | | | | | |

@@ -1,0 +1,12 @@
+r3-min3-only C1 code median 87.3 [87.3, 90.2, 87.0]
+r3-min3-only C1 prose median 34.5 [33.5, 35.9, 34.5]
+r3-min3-only C1 json median 81.1 [75.9, 81.4, 81.1]
+r3-min3-only C2 aggregate 142.9 tok/s
+r3-min3-only C4 aggregate 192.2 tok/s
+r3-min3-only C8 aggregate 238.9 tok/s
+r3-min3-only cold {'prompt': 82057, 'cached': 1, 'ttft': 59.17, 'prefill_tps': 1387, 'dec': 11.7, 'text': 'MAGENTA-4471'}
+r3-min3-only warm {'prompt': 82592, 'cached': 82061, 'ttft': 1.09, 'prefill_tps': 75591, 'dec': 18.2, 'text': '```python\ndef _utc_now() -> datetime:\n    """Return the current UTC time as a timezone-aware datetime."""\n    return dat'}
+r3-min3-only cold {'prompt': 82057, 'cached': 82055, 'ttft': 0.29, 'prefill_tps': 286609, 'dec': 27.6, 'text': 'MAGENTA-4471'}
+r3-min3-only warm {'prompt': 82592, 'cached': 82590, 'ttft': 0.08, 'prefill_tps': 983053, 'dec': 31.5, 'text': '```python\ndef _utc_now() -> datetime:\n    """Return the current time as a timezone-aware UTC datetime.\n\n    Uses the mod'}
+r3-min3-only cold {'prompt': 82057, 'cached': 82055, 'ttft': 0.09, 'prefill_tps': 934113, 'dec': 29.9, 'text': 'MAGENTA-4471'}
+r3-min3-only warm {'prompt': 82592, 'cached': 82590, 'ttft': 0.08, 'prefill_tps': 1100379, 'dec': 42.3, 'text': '```python\ndef _utc_now() -> datetime:\n    """Return the current time as a timezone-aware UTC datetime."""\n    return dat'}
