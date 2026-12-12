@@ -122,3 +122,7 @@ Same settings as Round 10b, patched arm first, then stock control, then restore.
 Same 8bb20627 + 0004 setup as Round 11, no flag change. `scripts/quality/bench.py` at f2b0d0b, thinking off: 80/80 traffic gates clean; tools 50/50, code 10/10, JSON 9/10 (fenced), strict arithmetic 1/10. Wrong arithmetic as well as extra text; no speed credit.
 
 Paired AB then BA over the same ten arithmetic fixtures: A unchanged scored 1/10 both orders. B appended “For this answer output only decimal digits. No units, calculation, punctuation or explanation.” to the system message and scored 0/10 both orders (16 non-integer outputs, 4 length stops). Reject this prompt change. Repeats are not independent. No matched gr8 verdict yet.
+
+## Round 13b — 2026-12-12 08:11 PT: 0004 baseline, no flag change
+
+Recall passed: 100,075 input tokens (2 cached), 74.26 s wall. Mixed wave (19 rows): solo prose 36.31 tok/s; independent mixed 41.86 aggregate, 24.46 s wall. Cold reader during writing: median first token 52.89 s, both done 72.12 s, writer max delivery gap 6.085 s median / 6.099 worst. Stable lookup 0.231 s vs rotated 51.881 s first token. Baseline only; not a matched gr8 win.
