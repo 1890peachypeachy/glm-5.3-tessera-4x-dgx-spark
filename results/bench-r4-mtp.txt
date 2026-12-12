@@ -1,0 +1,12 @@
+r4-mtp C1 code median 54.6 [52.5, 54.6, 54.6]
+r4-mtp C1 prose median 36.6 [34.6, 36.6, 36.7]
+r4-mtp C1 json median 52.9 [49.7, 53.7, 52.9]
+r4-mtp C2 aggregate 69.1 tok/s
+r4-mtp C4 aggregate 107.9 tok/s
+r4-mtp C8 aggregate 106.2 tok/s
+r4-mtp cold {'prompt': 82057, 'cached': 1, 'ttft': 60.5, 'prefill_tps': 1356, 'dec': 8.2, 'text': 'MAGENTA-4471'}
+r4-mtp warm {'prompt': 82592, 'cached': 82062, 'ttft': 1.11, 'prefill_tps': 74516, 'dec': 21.8, 'text': 'Looking at the tool results, the first Python function is `_utc_now()` in `account_usage.py`:\n\n```python\ndef _utc_now() '}
+r4-mtp cold {'prompt': 82057, 'cached': 82055, 'ttft': 0.29, 'prefill_tps': 280293, 'dec': 39.8, 'text': 'MAGENTA-4471'}
+r4-mtp warm {'prompt': 82592, 'cached': 82590, 'ttft': 0.08, 'prefill_tps': 987461, 'dec': 28.6, 'text': '```python\ndef _utc_now() -> datetime:\n    """Return the current time as a timezone-aware UTC datetime.\n\n    Uses the mod'}
+r4-mtp cold {'prompt': 82057, 'cached': 82055, 'ttft': 0.09, 'prefill_tps': 943922, 'dec': 39.5, 'text': 'MAGENTA-4471'}
+r4-mtp warm {'prompt': 82592, 'cached': 82590, 'ttft': 0.08, 'prefill_tps': 1025160, 'dec': 36.5, 'text': '```python\ndef _utc_now() -> datetime:\n    """Return the current time as a timezone-aware UTC datetime.\n\n    Uses the mod'}

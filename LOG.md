@@ -44,3 +44,9 @@ Rows before 16:00 are single runs; from 16:00 on, C1 cells are median of 3.
 | | `suffix_min=3` only | 87.3 | 34.5 | 81.1 | 142.9 | 192.2 | 238.9 | warm 18.2 / 31.5 / 42.3 |
 | | verdict | | | | | | | **all suffix knobs are noise; flag-level drafter tuning exhausted.** Warm long-ctx decode rises on repeats (suffix cache learns the repeated answer), so first-time decode at 82K ≈ 25-30 tok/s (gr8 ~31-32 solo at 128K+ on live traffic). Prose stall (one ~8 tok/s run) recurred. |
 | 18:30 | round 4 (#5 diagnosis): no drafter vs kfly-only vs MTP-only, short + 82K | | | | | | | |
+| 19:00 | **round 4 (#5 diagnosis)**, short C1 median of 3 + 82K real-text warm turn | | | | | | | |
+| | no drafter | 27.0 | 27.0 | 27.0 | 52.1 | 83.0 | 158.4 | 82K warm decode 23.5-24.2 → **attention/indexer cost at 82K is only ~12%** |
+| | MTP only (`--mtp auto`, no kfly) | 54.6 | **36.6** | 52.9 | 69.1 | 107.9 | 106.2 | best prose of any config |
+| | kfly only (no MTP) | 86.6 | 35.0 | 79.5 | 130.9 | 165.1 | 214.2 | MTP's value is concurrency (+15-20% C2-C8), not C1 |
+| 19:10 | acceptance probe (`scripts/accept.py`, copy-heavy 600-tok rewrite), MTP only | 80.7 short / **60.7 @82K** | | | | | | accept 0.83 → 0.74, tok/step 8.45 → 5.94, ~100 ms/step. **Long-ctx decode is task-dependent, not broken**: the earlier 25 tok/s was a low-acceptance generation task. Agent edits copy from context and stay fast. |
+| 19:15 | round 5: acceptance probe on default / kfly-only / no-drafter | | | | | | | |

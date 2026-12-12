@@ -1,0 +1,12 @@
+r4-kfly C1 code median 86.6 [85.9, 86.6, 86.7]
+r4-kfly C1 prose median 35.0 [36.4, 34.2, 35.0]
+r4-kfly C1 json median 79.5 [76.4, 79.5, 84.7]
+r4-kfly C2 aggregate 130.9 tok/s
+r4-kfly C4 aggregate 165.1 tok/s
+r4-kfly C8 aggregate 214.2 tok/s
+r4-kfly cold {'prompt': 82057, 'cached': 2, 'ttft': 58.23, 'prefill_tps': 1409, 'dec': 6.5, 'text': 'MAGENTA-4471'}
+r4-kfly warm {'prompt': 82592, 'cached': 82064, 'ttft': 1.09, 'prefill_tps': 75583, 'dec': 29.6, 'text': '```python\ndef _utc_now() -> datetime:\n    """Return the current UTC time as a timezone-aware datetime.\n\n    Uses the ``U'}
+r4-kfly cold {'prompt': 82057, 'cached': 82056, 'ttft': 0.25, 'prefill_tps': 328408, 'dec': 25.2, 'text': 'MAGENTA-4471'}
+r4-kfly warm {'prompt': 82592, 'cached': 82591, 'ttft': 0.07, 'prefill_tps': 1128891, 'dec': 33.2, 'text': '```python\ndef _utc_now() -> datetime:\n    """Return the current UTC time as a timezone-aware datetime.\n\n    Uses ``datet'}
+r4-kfly cold {'prompt': 82057, 'cached': 82056, 'ttft': 0.08, 'prefill_tps': 1078787, 'dec': 29.6, 'text': 'MAGENTA-4471'}
+r4-kfly warm {'prompt': 82592, 'cached': 82591, 'ttft': 0.08, 'prefill_tps': 1072316, 'dec': 54.0, 'text': '```python\ndef _utc_now() -> datetime:\n    """Return the current UTC time as a timezone-aware datetime."""\n    return dat'}

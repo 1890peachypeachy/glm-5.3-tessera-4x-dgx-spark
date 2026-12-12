@@ -1,0 +1,12 @@
+r4-nodraft C1 code median 27.0 [27.0, 27.0, 27.0]
+r4-nodraft C1 prose median 27.0 [25.6, 27.0, 27.1]
+r4-nodraft C1 json median 27.0 [26.0, 27.0, 27.0]
+r4-nodraft C2 aggregate 52.1 tok/s
+r4-nodraft C4 aggregate 83.0 tok/s
+r4-nodraft C8 aggregate 158.4 tok/s
+r4-nodraft cold {'prompt': 82057, 'cached': 2, 'ttft': 58.85, 'prefill_tps': 1394, 'dec': 17.3, 'text': 'The deploy password for lane orchid is MAGENTA-4471.'}
+r4-nodraft warm {'prompt': 82600, 'cached': 82072, 'ttft': 1.1, 'prefill_tps': 75363, 'dec': 23.5, 'text': '```python\ndef _utc_now() -> datetime:\n    """Return the current UTC time as a timezone-aware datetime."""\n    return dat'}
+r4-nodraft cold {'prompt': 82057, 'cached': 82056, 'ttft': 0.08, 'prefill_tps': 1076456, 'dec': 22.4, 'text': 'The deploy password for lane orchid is MAGENTA-4471.'}
+r4-nodraft warm {'prompt': 82600, 'cached': 82599, 'ttft': 0.08, 'prefill_tps': 1098751, 'dec': 23.9, 'text': '```python\ndef _utc_now() -> datetime:\n    """Return the current time in UTC.\n\n    A small helper so every timestamp in t'}
+r4-nodraft cold {'prompt': 82057, 'cached': 82056, 'ttft': 0.07, 'prefill_tps': 1111581, 'dec': 22.3, 'text': 'The deploy password for lane orchid is MAGENTA-4471.'}
+r4-nodraft warm {'prompt': 82600, 'cached': 82599, 'ttft': 0.07, 'prefill_tps': 1125951, 'dec': 24.2, 'text': '```python\ndef _utc_now() -> datetime:\n    """Return the current time in UTC.\n\n    A small helper so every timestamp in t'}
