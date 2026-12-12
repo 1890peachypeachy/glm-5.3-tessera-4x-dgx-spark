@@ -1,0 +1,8 @@
+r2-mbr16k C1 code median 81.8 [78.7, 81.8, 83.6]
+r2-mbr16k C1 prose median 30.4 [30.4, 31.9, 19.2]
+r2-mbr16k C1 json median 76.6 [71.3, 78.4, 76.6]
+r2-mbr16k C2 aggregate 100.6 tok/s
+r2-mbr16k C4 aggregate 126.9 tok/s
+r2-mbr16k C8 aggregate 145.9 tok/s
+    return dict(prompt=ptok, cached=cached, ttft=round(first - t0, 2), prefill_tps=round(ptok / (first - t0)), dec=round((toks - 1) / max(t1 - first, 1e-6), 1), text=text[:120])
+TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'

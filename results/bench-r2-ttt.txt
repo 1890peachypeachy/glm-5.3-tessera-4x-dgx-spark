@@ -1,0 +1,8 @@
+r2-ttt C1 code median 88.6 [83.9, 88.9, 88.6]
+r2-ttt C1 prose median 32.6 [33.3, 32.4, 32.6]
+r2-ttt C1 json median 78.5 [76.5, 80.9, 78.5]
+r2-ttt C2 aggregate 126.1 tok/s
+r2-ttt C4 aggregate 182.5 tok/s
+r2-ttt C8 aggregate 249.2 tok/s
+r2-ttt cold {'prompt': 82057, 'cached': 1, 'ttft': 60.19, 'prefill_tps': 1363, 'dec': 8.2, 'text': 'MAGENTA-4471'}
+r2-ttt warm {'prompt': 82592, 'cached': 82061, 'ttft': 1.12, 'prefill_tps': 73857, 'dec': 27.8, 'text': '```python\ndef _utc_now() -> datetime:\n    """Return the current UTC time as a timezone-aware datetime.\n\n    Uses the ``U'}

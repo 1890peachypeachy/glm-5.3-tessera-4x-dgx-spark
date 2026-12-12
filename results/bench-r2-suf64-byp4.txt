@@ -1,0 +1,8 @@
+r2-suf64-byp4 C1 code median 88.8 [88.8, 89.1, 85.4]
+r2-suf64-byp4 C1 prose median 32.7 [32.7, 32.4, 34.2]
+r2-suf64-byp4 C1 json median 79.5 [77.2, 79.5, 80.2]
+r2-suf64-byp4 C2 aggregate 146.7 tok/s
+r2-suf64-byp4 C4 aggregate 189.8 tok/s
+r2-suf64-byp4 C8 aggregate 234.3 tok/s
+r2-suf64-byp4 cold {'prompt': 82057, 'cached': 1, 'ttft': 60.83, 'prefill_tps': 1349, 'dec': 9.1, 'text': 'MAGENTA-4471'}
+r2-suf64-byp4 warm {'prompt': 82592, 'cached': 82061, 'ttft': 1.23, 'prefill_tps': 67140, 'dec': 25.6, 'text': '```python\ndef _utc_now() -> datetime:\n    """Return the current UTC time as a timezone-aware datetime.\n\n    Uses :class:'}

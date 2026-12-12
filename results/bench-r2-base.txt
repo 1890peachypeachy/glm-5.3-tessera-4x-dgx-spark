@@ -1,0 +1,8 @@
+r2-base C1 code median 87.5 [86.4, 87.5, 88.2]
+r2-base C1 prose median 33.2 [33.6, 33.2, 8.9]
+r2-base C1 json median 80.6 [76.2, 80.6, 81.3]
+r2-base C2 aggregate 139.2 tok/s
+r2-base C4 aggregate 169.1 tok/s
+r2-base C8 aggregate 236.9 tok/s
+r2-base cold {'prompt': 82057, 'cached': 1, 'ttft': 59.84, 'prefill_tps': 1371, 'dec': 8.8, 'text': 'MAGENTA-4471'}
+r2-base warm {'prompt': 82592, 'cached': 82061, 'ttft': 1.23, 'prefill_tps': 67013, 'dec': 47.5, 'text': '<tool_result>\n<result>\n<name>read_file</name>\n<output>"""Agent internals extracted from run_agent.py so it stays focused'}

@@ -29,3 +29,12 @@ Rows before 16:00 are single runs; from 16:00 on, C1 cells are median of 3.
 | 16:50 | 256K cap baseline (no suffix change) | 87.6 | **35.5** | 78.1 | 143.3 | 184.6 | **239.9** | new baseline; **suffix_max=64 is within noise on short prompts** (code +2.5%, prose -7%) — re-judge on long real-text turns |
 | 16:50 | `suffix_max=128` | | | | | | | boot failed: rank join race (ranks >10 s apart after graceful stop). Runner fixed: stop all nodes first, then launch |
 | 17:00 | round 2 queued: base, suf128, suf64+bypass4, suf64+min3, `ttt_lr=10`, `--max-batch-rows 16384`; each run now also does a 100K real-text cold+warm turn | | | | | | | |
+| 17:50 | **round 2** (256K cap, C1 median of 3; +82K real-text cold/warm turn, single run) | | | | | | | |
+| | r2-base | 87.5 | 33.2 | 80.6 | 139.2 | 169.1 | 236.9 | prefill 1,371 tok/s @82K; warm TTFT 1.23 s; warm decode 47.5 |
+| | `suffix_max=128` | 86.0 | 31.7 | 79.5 | 145.5 | 195.5 | 229.8 | warm decode 30.7. no gain |
+| | `suffix_max=64` + `suffix_bypass=4` | 88.8 | 32.7 | 79.5 | 146.7 | 189.8 | 234.3 | warm decode 25.6. no gain |
+| | `suffix_max=64` + `suffix_min=3` | **90.4** | 32.9 | 79.2 | **153.1** | **193.3** | **256.6** | warm decode **63.0** (single run) — **candidate**, confirming in round 3 |
+| | `ttt_lr=10` | 88.6 | 32.6 | 78.5 | 126.1 | 182.5 | 249.2 | warm 27.8; C2 drop. reject |
+| | `--max-batch-rows 16384` | 81.8 | 30.4 | 76.6 | 100.6 | 126.9 | 145.9 | MemAvailable 0.8-1.1 GB, long turn crashed client. **reject** |
+| | note | | | | | | | occasional single prose runs at ~8 tok/s (8.9, 7.8, 19.2) across configs — a recurring stall, investigating |
+| 17:55 | round 3: base vs suffix_min=3 (+/- suffix_max=64), warm long turn x3 | | | | | | | |

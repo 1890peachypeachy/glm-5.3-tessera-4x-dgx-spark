@@ -1,0 +1,8 @@
+r2-suf64-min3 C1 code median 90.4 [82.4, 90.4, 90.9]
+r2-suf64-min3 C1 prose median 32.9 [32.9, 34.2, 32.5]
+r2-suf64-min3 C1 json median 79.2 [74.0, 79.2, 79.8]
+r2-suf64-min3 C2 aggregate 153.1 tok/s
+r2-suf64-min3 C4 aggregate 193.3 tok/s
+r2-suf64-min3 C8 aggregate 256.6 tok/s
+r2-suf64-min3 cold {'prompt': 82057, 'cached': 1, 'ttft': 60.34, 'prefill_tps': 1360, 'dec': 8.4, 'text': 'MAGENTA-4471'}
+r2-suf64-min3 warm {'prompt': 82592, 'cached': 82060, 'ttft': 1.43, 'prefill_tps': 57641, 'dec': 63.0, 'text': '<result497>\n<agent707>\n<session939>\n<prefix807>\n<session259>\n<request448>\n<file568>\n<config738>\n<path609>\n<request969>\n<'}
