@@ -25,8 +25,11 @@ def run(prompt, n=700, out=None):
     res = dict(ttft=round(first - t0, 2), toks=toks, dec=round((toks - 1) / (t1 - first), 1))
     if out is not None: out.append(res)
     return res
-run('hi', 8)  # warm
-for k, p in P.items(): print(LABEL, 'C1', k, run(p), flush=True)
+run('hi', 8); [run(p, 64) for p in P.values()]  # warm incl. kernels
+import statistics
+for k, p in P.items():
+    rs=[run(p) for _ in range(3)]
+    print(LABEL, 'C1', k, 'median', statistics.median(r['dec'] for r in rs), [r['dec'] for r in rs], flush=True)
 for c in (2, 4, 8):
     out = []; ts = [threading.Thread(target=run, args=(P['code'], 500, out)) for _ in range(c)]
     t0 = time.time(); [t.start() for t in ts]; [t.join() for t in ts]

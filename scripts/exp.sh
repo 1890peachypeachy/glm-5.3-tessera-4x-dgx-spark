@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Sequential A/B runner. Each line of $1: <label>|<manifest>|<env assignments>|<extra flags>
+cd "$(dirname "$0")"
+for n in spark1 spark2 spark3 spark4; do scp -q tess_up.sh $n:/var/tmp/tessera-0.7.0/tess_up.sh; done
+BASE='--spec-adaptive --mtp auto --reads direct --read-threads 16'
+while IFS='|' read -r label man envs extra; do
+  [ -z "$label" ] && continue; case $label in \#*) continue;; esac
+  for r in "spark1 1" "spark2 2" "spark4 3" "spark3 0"; do set -- $r
+    ssh $1 "$envs EXTRA='$BASE $extra' bash /var/tmp/tessera-0.7.0/tess_up.sh $2 $man" </dev/null >/dev/null; done
+  sleep 100; ok=
+  for i in $(seq 1 60); do curl -sf -m5 http://<HEAD_IP>:8100/v1/models >/dev/null && { ok=1; break; }
+    ssh spark3 'pgrep -x tesserax >/dev/null' </dev/null || break; sleep 10; done
+  if [ -z "$ok" ]; then ssh spark3 "cat /tmp/tess-rank0.log" </dev/null > "fail-$label.log"; echo "$label FAILED (fail-$label.log)"; continue; fi
+  echo "$label mem: $(for n in spark1 spark3; do ssh $n 'grep MemAvailable /proc/meminfo | awk "{printf \"%.1f \", \$2/1048576}"' </dev/null; done)"
+  python3 -I bench.py http://<HEAD_IP>:8100/v1 "$label" 2>&1 | tee "bench-$label.txt"
+done < "$1"

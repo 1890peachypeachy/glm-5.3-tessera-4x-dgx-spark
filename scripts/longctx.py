@@ -6,8 +6,8 @@ random.seed(N)
 words = 'agent tool result file path config server request token model cache prefix session error retry node lane'.split()
 def block(i):
     return f'### tool_result {i}\n' + ' '.join(f'{random.choice(words)}{random.randint(0,999)}' for _ in range(180)) + '\n'
-ctx = ''; i = 0
-while len(ctx) / 3.2 < N: ctx += block(i); i += 1
+corpus = open(__file__.rsplit('/',1)[0] + '/corpus.txt').read()
+ctx = corpus[:int(N * 3.6)]
 needle = 'The deploy password for lane orchid is MAGENTA-4471.'
 mid = len(ctx) // 2; ctx = ctx[:mid] + '\n' + needle + '\n' + ctx[mid:]
 sys_p = 'You are Hermes, a careful agent. Use the tool results below.\n' + ctx
@@ -30,5 +30,5 @@ def turn(msgs, n=300):
     return dict(prompt=ptok, cached=cached, ttft=round(first - t0, 2), prefill_tps=round(ptok / (first - t0)), dec=round((toks - 1) / max(t1 - first, 1e-6), 1), text=text[:120])
 m = [{'role': 'system', 'content': sys_p}, {'role': 'user', 'content': 'What is the deploy password for lane orchid? Answer in one line.'}]
 a = turn(m); print(LABEL, 'cold', a, flush=True)
-m += [{'role': 'assistant', 'content': a['text']}, {'role': 'user', 'content': block(99999) + 'Summarize tool_result 3 in two sentences.'}]
-b = turn(m); print(LABEL, 'warm', b, flush=True)
+m += [{'role': 'assistant', 'content': a['text']}, {'role': 'user', 'content': block(99999) + 'Now rewrite the first Python function in the tool results above with full type hints and docstrings. Output the full code.'}]
+b = turn(m, 600); print(LABEL, 'warm', b, flush=True)

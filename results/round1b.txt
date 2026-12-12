@@ -1,0 +1,2 @@
+r1-base256|bit280-spine-aware|CTX=262144 KV=786432|
+r1-suf128|bit280-spine-aware|CTX=262144 KV=786432|--shape spec:suffix_max=128

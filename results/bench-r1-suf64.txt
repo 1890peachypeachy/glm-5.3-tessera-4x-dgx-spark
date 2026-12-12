@@ -1,0 +1,6 @@
+r1-suf64 C1 code median 89.8 [86.8, 89.8, 91.1]
+r1-suf64 C1 prose median 33.0 [34.3, 33.0, 30.8]
+r1-suf64 C1 json median 78.5 [75.3, 78.5, 81.8]
+r1-suf64 C2 aggregate 146.0 tok/s
+r1-suf64 C4 aggregate 200.3 tok/s
+r1-suf64 C8 aggregate 223.4 tok/s
