@@ -79,3 +79,16 @@ The earlier identical AVL prompt waves do not measure independent agent concurre
 Stock 0.7.0, bit280-spine-aware, kfly + auto MTP, FP8, 262144 cap, 655360 pool, 8192 batch rows, 8 slots, temp 0.7, thinking off. Trial 1 only: prose 29.94 tok/s solo; mixed code/prose 44.0 aggregate; author interrupted by a cold 77436-token prompt 9.42 tok/s, max delivery gap 7.06 s. Same 77440-token JSON lookup with turn marker at tail vs front: 77416 vs 2 cached; TTFT 0.70 vs 51.74 seconds, both correct. Not a real Hermes replay. See NEXT.md for the matrix.
 
 0002 is an experiment against 8bb20627 (apply check only). It caps packed dual prefill at 1024 rows while another sequence is active. Require measured dispatch, correctness, cold TTFT, mixed wall time and stall reduction before adoption. The existing sliced path in batch_spec/preempt.rs skips distributed ranks.
+
+## Round 9 — 2026-12-11 PT: cap only during active decode
+
+8bb20627 + patch 0003, same binary on all ranks. Round 8 new8 settings, global rows 8192. LAB_ACTIVE_ROWS in test order 1024, 512, 2048, 8192 (control). All four ranks logged the intended cap per run. Three trials per arm, six scored lookups per arm passed. Seconds except mixed aggregate tok/s. Gap = maximum writer SSE pause per trial, not per-token latency. Medians except worst.
+
+| Cap | Gap | Worst | Reader TTFT | Both finished | Cold alone | Warm lookup | Mixed |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+|8192|6.06|7.22|52.57|73.78|51.78|0.237|38.53|
+|2048|1.94|2.67|61.54|79.26|51.86|0.269|40.42|
+|1024|1.30|1.94|77.86|93.93|52.01|0.245|39.68|
+|512|0.93|1.37|102.53|114.14|51.92|0.269|40.93|
+
+2048 merits a reverse-order repeat for responsiveness, not a default change. Every cap increased time to finish both jobs. Even 512 exceeded one second in the worst trial. Independent short mixed rates do not measure this long-reader cost. No gr8 comparison here.

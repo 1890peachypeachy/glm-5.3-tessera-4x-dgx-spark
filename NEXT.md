@@ -1,5 +1,9 @@
 # Status and next tests (2026-12-11, for reviewers)
 
+## After round 9
+
+Repeat 8192 then 2048 with the same instrumented binary. Keep both-job wall time as a guardrail. Test solo drafter preference separately from prefill changes. Run identical synthetic tool, strict format, concurrency and recall fixtures on isolated Tessera and gr8 before making any parity claim.
+
 ## Review after round 7
 
 Use `scripts/hermes_wave.py` on the isolated head with a private local reference corpus, `--label NAME`, and a fresh cache per arm. Round 8 compares 0.7.0 vs 0.7.1 (`8bb20627`) at 8192 rows, then 4096 on 0.7.1. Fixed 262144 request cap, 655360 FP8 pool, 8 slots, kfly + auto MTP. Temperature 0.7, thinking disabled. Test single prose, concurrent code + prose, interrupted decode during cold prefill, warm code, and a stable versus front-edited prefix. Use actual usage counts, not estimated prompt length. Chunk gaps are delivery pauses, not token-level ITL. Compare first-token latency, wall times, caches and correctness together. Repeat promising arms in reverse order. This screen does not measure actual Hermes tool use, thinking-on turns or quality parity.
