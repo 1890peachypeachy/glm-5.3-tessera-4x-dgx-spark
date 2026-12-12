@@ -8,7 +8,7 @@ V=$(ls -d /var/tmp/models/glm-5.3-vision-*)
 PEERS=10.73.0.3:29500,10.73.0.1:29500,10.73.0.2:29500,10.73.0.4:29500
 CTX=${CTX:-163840}; KV=${KV:-$CTX}; PORT=${PORT:-8100}; SLOTS=${SLOTS:-8}
 mkdir -p /var/tmp/tessera-kcache
-pkill -TERM -x tesserax 2>/dev/null; for i in $(seq 1 60); do pgrep -x tesserax >/dev/null || break; sleep 1; done; pkill -9 -x tesserax 2>/dev/null; sleep 1
+pkill -TERM -f "tessera-0.7.0/tesserax" 2>/dev/null; for i in $(seq 1 60); do pgrep -f "tessera-0.7.0/tesserax" >/dev/null || break; sleep 1; done; pkill -9 -f "tessera-0.7.0/tesserax" 2>/dev/null; sleep 1
 ARGS=(--model "$M" serve --manifest "$PROFILE" --moe tp --sums arx --sum-wire fp8 --kv-dtype fp8
   --max-model-len "$CTX" --kv-cache-tokens "$KV" --slots "$SLOTS" --max-batch-rows 8192 --reuse-prefix
   --sampling-defaults model ${DRAFT---draft auto} --vision-path "$V"
@@ -20,5 +20,5 @@ ARGS=(--model "$M" serve --manifest "$PROFILE" --moe tp --sums arx --sum-wire fp
 [ "$RANK" = 0 ] && ARGS+=(--host 0.0.0.0 --port "$PORT")
 ARGS+=(${EXTRA:-})
 echo "[$(date -Is)] rank $RANK: tesserax ${ARGS[*]}" > /tmp/tess-rank$RANK.log
-nohup bash -c 'echo 900 > /proc/self/oom_score_adj; exec "$@"' _ /var/tmp/tessera-0.7.0/tesserax "${ARGS[@]}" >> /tmp/tess-rank$RANK.log 2>&1 < /dev/null &
+nohup bash -c 'echo 900 > /proc/self/oom_score_adj; exec "$@"' _ ${BIN:-/var/tmp/tessera-0.7.0/tesserax} "${ARGS[@]}" >> /tmp/tess-rank$RANK.log 2>&1 < /dev/null &
 echo "rank $RANK pid $!"

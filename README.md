@@ -66,3 +66,6 @@ heavy prefix reuse across turns, long tool-call loops. Single-stream decode and 
 - Any reason to prefer `--sums grid/p2p` over `arx` on dual-rail RoCE?
 
 License: MIT (scripts/docs only). Weights are under their own upstream licenses.
+
+## Status, log and next tests
+See [NEXT.md](NEXT.md) (status + ranked next tests) and [LOG.md](LOG.md) (every experiment). Engine patches in `patches/`.

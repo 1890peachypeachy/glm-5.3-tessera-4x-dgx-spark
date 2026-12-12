@@ -1,0 +1,3 @@
+lab-stock|bit280-spine-aware|CTX=262144 KV=786432 BIN=/var/tmp/tessera-0.7.0/tesserax-lab|
+lab-probe0|bit280-spine-aware|CTX=262144 KV=786432 BIN=/var/tmp/tessera-0.7.0/tesserax-lab TESSERA_DUAL_PROBE=0|
+lab-probe32|bit280-spine-aware|CTX=262144 KV=786432 BIN=/var/tmp/tessera-0.7.0/tesserax-lab TESSERA_DUAL_PROBE=32 TESSERA_DUAL_DWELL=32|

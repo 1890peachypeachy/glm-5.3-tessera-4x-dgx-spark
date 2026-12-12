@@ -1,0 +1,2 @@
+r4-nodraft|bit280-spine-aware|CTX=262144 KV=786432 M=/var/tmp/models/glm-5.3-exlr8-v1.0 DRAFT=||--reads direct --read-threads 16
+r4-mtp|bit280-spine-aware|CTX=262144 KV=786432 M=/var/tmp/models/glm-5.3-exlr8-v1.0 DRAFT=||--spec-adaptive --mtp auto --reads direct --read-threads 16

@@ -1,0 +1,28 @@
+diff --git a/engine/speculate/src/dual.rs b/engine/speculate/src/dual.rs
+index accc4ccc..843254d6 100644
+--- a/engine/speculate/src/dual.rs
++++ b/engine/speculate/src/dual.rs
+@@ -39,15 +39,20 @@ pub struct DualSelector {
+     mode: ModeState,
+ }
+ 
++/// Lab override: read a numeric env var, else the default.
++fn env_or(k: &str, d: f64) -> f64 {
++    std::env::var(k).ok().and_then(|v| v.parse().ok()).unwrap_or(d)
++}
++
+ impl DualSelector {
+     /// Creates a selector with default dwell, margin and probe cadence.
+     pub fn new(dflash: SpecLen, mtp: SpecLen) -> Self {
+         Self {
+             dflash,
+             mtp,
+-            dwell: 8,
+-            margin: 0.08,
+-            probe_every: 8,
++            dwell: env_or("TESSERA_DUAL_DWELL", 8.0) as usize,
++            margin: env_or("TESSERA_DUAL_MARGIN", 0.08),
++            probe_every: env_or("TESSERA_DUAL_PROBE", 8.0) as usize,
+             switch: DWELL,
+             use_mtp: false,
+             since: 0,

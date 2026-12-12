@@ -1,0 +1,3 @@
+acc-default|bit280-spine-aware|CTX=262144 KV=786432|
+acc-kfly|bit280-spine-aware|CTX=262144 KV=786432||--spec-adaptive --reads direct --read-threads 16
+acc-nodraft|bit280-spine-aware|CTX=262144 KV=786432 M=/var/tmp/models/glm-5.3-exlr8-v1.0 DRAFT=||--reads direct --read-threads 16

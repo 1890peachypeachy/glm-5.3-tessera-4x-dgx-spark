@@ -1,0 +1,3 @@
+r3-base|bit280-spine-aware|CTX=262144 KV=786432|
+r3-min3|bit280-spine-aware|CTX=262144 KV=786432|--shape spec:suffix_max=64 --shape spec:suffix_min=3
+r3-min3-only|bit280-spine-aware|CTX=262144 KV=786432|--shape spec:suffix_min=3
