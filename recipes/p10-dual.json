@@ -1,0 +1,44 @@
+{
+  "lane": "glm53-tessera",
+  "tessera_commit": "8bb206272586e09e8285208225b5006d2e11c4f3",
+  "patches": ["patches/0004-solo-peer-lab.patch"],
+  "ranks": 4,
+  "common": [
+    "${P10_BIN}",
+    "--model", "${MODEL}",
+    "serve",
+    "--manifest", "bit280-spine-aware",
+    "--moe", "tp",
+    "--sums", "arx",
+    "--sum-wire", "fp8",
+    "--kv-dtype", "fp8",
+    "--max-model-len", "262144",
+    "--kv-cache-tokens", "655360",
+    "--slots", "8",
+    "--max-batch-rows", "8192",
+    "--reuse-prefix",
+    "--sampling-defaults", "model",
+    "--draft", "auto",
+    "--vision-path", "${VISION}",
+    "--shape", "fast_mla_attend:fp8_q=1",
+    "--shape", "fast_mla_attend_64:fp8_q=1,rows=64..16384",
+    "--shape", "trellis_turned:mx8_f16=1,rows=64..16384",
+    "--shape", "trellis_mma:mx8_f16=1,rows=64..16384",
+    "--shape", "picked_trellis_moe_prefill:mx8_f16=1",
+    "--served-model-name", "GLM-5.3-Flash-EXL3",
+    "--kernel-cache", "${KERNEL_CACHE}",
+    "--verbs", "${VERBS}",
+    "--peers", "${PEERS}",
+    "--rank", "${RANK}"
+  ],
+  "head_only": [
+    "--host", "${PRIVATE_BIND}",
+    "--port", "8888"
+  ],
+  "tail": [
+    "--spec-adaptive",
+    "--mtp", "auto",
+    "--reads", "direct",
+    "--read-threads", "16"
+  ]
+}

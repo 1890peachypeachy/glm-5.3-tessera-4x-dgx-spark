@@ -1,9 +1,35 @@
-# GLM-5.3 on Tessera 0.7.0 — 4x DGX Spark (GB10) — work-in-progress recipe
+# GLM-5.3 on four DGX Sparks (GB10)
 
-Status: **experimental, under active tuning (2026-12-11).** Published for outside review ("what would you change?").
-Weights are NOT redistributed here; this repo only holds launch scripts, benchmarks and findings.
+**Verified December 12, 2026: p10 dual.** The `glm53-tessera` lane uses KFly with automatic MTP, a 262,144-token per-request cap, 655,360 pooled FP8 KV tokens, eight slots and 8,192 batch rows. Eight slots do not imply eight simultaneous full-length requests. This is full GLM-5.3 despite the historical client alias `GLM-5.3-Flash-EXL3`.
 
-## Stack
+## Reproducing the p10 argument list
+
+[Portable profile](recipes/p10-dual.json) · [Measured results and limits](LOG.md#p10-dual-on-four-sparks) · [Next tests](NEXT.md)
+
+- **Engine:** build the CUDA-enabled `tesserax` from [Kindling's pinned source](https://github.com/kindlingai/tessera/tree/8bb206272586e09e8285208225b5006d2e11c4f3) with [0004 solo-peer](patches/0004-solo-peer-lab.patch) only. In a clean checkout of that commit, run `git apply --check` and then `git apply` with the path to that patch before building. Use the same build on all four ranks. `p10` is our build label, not an upstream release. Stock 0.7.0, the experimental picker and fixed-depth MTP are not this baseline.
+- **Model:** `kindlingai/glm-5.3-exlr8-k2-k3-k4` v1.0 with the `kindlingai/glm-5.3-kfly` overlay. Keep the paired vocabulary, drafter and `bit280-spine-aware` manifest together. Supply `kindlingai/glm-5.3-vision` separately.
+- **Transport:** tensor parallel over four ranks, ARX with FP8 wire format and two active RoCE rails per node.
+
+Inspect all four argument vectors offline from the repository root:
+
+```sh
+python3 -B scripts/p10_plan.py
+python3 -B scripts/test_p10_plan.py
+```
+
+The JSON is a portable argument template, **not** a native Tessera TOML recipe or a deployment controller. The first command prints one JSON array per rank in launch order, without starting anything. Map each remaining placeholder to one argument in your own supervisor: `P10_BIN` (patched executable), `MODEL` (overlay directory), `VISION`, `KERNEL_CACHE`, `VERBS` (two comma-separated device names), `PEERS` (four comma-separated host:port entries in the same rank order everywhere), and `PRIVATE_BIND` (head's private interface address only). Do not use a wildcard bind. No binaries, model assets, environment snapshots, host inventory or dashboard software are included.
+
+## Verified dashboard lifecycle
+
+1. In SparksDash Overview, use **glm53-tessera**, not the older TensorFold entry. Only one engine can occupy the four GPUs. If another lane owns them, drain it, **Pull down**, and wait for verified release on all four nodes.
+2. **Put up** starts ranks 0, 1, 2, 3 in order. Rank 0 alone serves on the private interface at port 8888. A preflight pass checks assets, not availability. Wait for the job to finish: four owned ranks, model listing and a non-thinking chat canary returning 4 for 2 + 2. An ownership indicator alone does not establish readiness.
+3. **Pull down** requires zero running and waiting requests. The controller retires the owned head first, waits for process teardown and checks all GPUs are free. If verification fails, inspect ownership before retrying; never start a second engine to recover.
+
+The lifecycle above was exercised through the dashboard backend. The profile only captures the model arguments. The original `scripts/tess_up.sh` is a historical lab launcher with site-specific defaults and process cleanup; do not use it to reproduce the managed lane.
+
+## Historical experiments
+
+### Original 0.7.0 stack
 - Engine: [kindlingai/tessera](https://github.com/kindlingai/tessera) v0.7.0 (`99820fc1`), prebuilt `tesserax-linux-arm64`
 - Weights: `kindlingai/glm-5.3-exlr8-k2-k3-k4` tag **v1.0** (`52099cbcee`), manifests `bit387` and `qh280`
 - Drafter: `kindlingai/glm-5.3-kfly` (`6392786`) — note it ships its own paired `dense/exlr8-vocab.safetensors`;
@@ -11,29 +37,16 @@ Weights are NOT redistributed here; this repo only holds launch scripts, benchma
 - Vision: `kindlingai/glm-5.3-vision` (`e480535`)
 - Starting point: [kindlingai/recipes](https://github.com/kindlingai/recipes) `glm-5.3/dgx-spark/4x/exlr8-tessera`
 
-## Topology
+### Original topology
 4x DGX Spark (GB10, 128 GB unified), TP4 (`--moe tp`), all-reduce `--sums arx --sum-wire fp8` over **dual-rail RoCE**
 (CX7, two HCAs `rocep1s0f1,roceP2p1s0f1`, 2x 100 GbE via a CRS504). Rank 0 is the API head.
 Weights live on one node and are NFS-exported (NFSv4.2, TCP) over the fabric to the other three.
-
-## Launch
-`scripts/tess_up.sh <rank> [manifest]` on every node (ranks 1..3 first, rank 0 last). Env knobs: `CTX`, `KV`, `SLOTS`, `EXTRA`, `M`, `DRAFT`.
-Current best line (rank 0):
-```
-tesserax --model <v1.0+kfly view> serve --manifest bit280-spine-aware --moe tp --sums arx --sum-wire fp8 --kv-dtype fp8 \
-  --max-model-len 786432 --kv-cache-tokens 786432 --slots 8 --max-batch-rows 8192 --reuse-prefix \
-  --sampling-defaults model --draft auto --vision-path <vision> --spec-adaptive --mtp auto --reads direct --read-threads 16 \
-  --shape fast_mla_attend:fp8_q=1 --shape fast_mla_attend_64:fp8_q=1,rows=64..16384 \
-  --shape trellis_turned:mx8_f16=1,rows=64..16384 --shape trellis_mma:mx8_f16=1,rows=64..16384 \
-  --shape picked_trellis_moe_prefill:mx8_f16=1 --kernel-cache <dir> --verbs rocep1s0f1,roceP2p1s0f1 \
-  --peers <r0>:29500,<r1>:29500,<r2>:29500,<r3>:29500 --rank N [--host 0.0.0.0 --port 8100]
-```
 
 ## Workload we tune for
 An agent harness (Hermes) with a **256K (262,144-token) context window per agent**: mostly **1-2 concurrent chats with long prompts** (p50 ~93K, p90 ~239K),
 heavy prefix reuse across turns, long tool-call loops. Single-stream decode and warm-turn TTFT matter most.
 
-## Results so far (decode tok/s, `scripts/bench.py`, thinking off, temp 0, 700 tok)
+## Original 0.7.0 results (decode tok/s, `scripts/bench.py`, thinking off, temp 0, 700 tok)
 | config | C1 code | C1 prose | C1 JSON | C2 agg | C4 agg | C8 agg |
 |---|---|---|---|---|---|---|
 | Reference: our gr8 v1.8.0 + DSpine2 drafter, bit280, 1M ctx | **94.5** | **43.9** | **91.1** | 79 | 108 | 151 |
@@ -42,10 +55,10 @@ heavy prefix reuse across turns, long tool-call loops. Single-stream decode and 
 | qh280 512K + spec-adaptive | 27.3 | 34.8 | 31.5 | 43.6 | 58.8 | 90.5 |
 | qh280 512K, no drafter | 26.4 | 25.7 | 25.7 | | | |
 | bit280-spine-aware 768K + spec-adaptive | 81.4 | 33.9 | 76.8 | 110.6 | 171.0 | 225.7 |
-| **+ `--mtp auto` (kfly+MTP dual selector) — current default** | **87.6** | 34.0 | 77.1 | **139.6** | 170.0 | 238.6 |
+| **+ `--mtp auto` (kfly+MTP dual selector) — initial default** | **87.6** | 34.0 | 77.1 | **139.6** | 170.0 | 238.6 |
 | + `--mtp 3` instead (concurrency-tuned) | 87.8 | 17.6 (!) | 79.4 | 160.2 | 204.7 | 253.9 |
 
-## Findings
+## Original findings (0.7.0)
 1. **Load time:** default mmap reads over NFS took ~24 min cold. `--reads direct --read-threads 16` → **~115 s**.
 2. **`--spec-adaptive`** is a big multi-stream win (+23% C2, +22% C8), neutral at C1.
 3. **Kernel tuner (`tesserax tune --target decode`, no spec):** 11 trials, all rejected (0-11% slower). Kindling's GB10 defaults look at the optimum. (`tune` refuses to run on a speculative server.)
@@ -57,7 +70,7 @@ heavy prefix reuse across turns, long tool-call loops. Single-stream decode and 
 8. **1M ctx OOMs even at 4 slots** — the KV pool size, not slot count, is the limit. 768K is the ceiling at FP8 KV. Our agents only need **256K per request**, so the 768K pool is shared prefix/KV room across slots; the next step is re-sizing `--max-model-len 262144` and spending the freed memory (more KV pool for cross-session reuse, or a higher-precision manifest).
 9. **Hermes-shaped long prompts (`scripts/longctx.py`, synthetic tool logs + needle):** 97K cold prefill 1,315 tok/s, 222K 1,152 tok/s; **warm follow-up TTFT 1.3 s at 222K** (prefix reuse 99.8%); needle found both times.
 
-## Open questions for reviewers
+## Original questions for reviewers
 - With a hard **256K per-request** cap: best use of the freed memory on 4x GB10 — larger shared KV pool (`--kv-cache-tokens` > max-model-len), more slots, or spending it on a bigger manifest (bit322/bit387-class) while keeping the kfly spine-aware pairing?
 - Closing the **C1 gap** vs gr8: gr8's lead comes from a DSpine2 drafter + n-gram/prompt-lookup drafting. Best way to add these to Tessera's `DualSelector` (`engine/speculate/src/dual.rs`)?
 - kfly on qh280: is acceptance expected to drop, and is there a qh-paired drafter?

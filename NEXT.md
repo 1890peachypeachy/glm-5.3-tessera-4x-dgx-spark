@@ -1,4 +1,13 @@
-# Status and next tests (2026-12-11, for reviewers)
+# Next tests after p10 verification (2026-12-12)
+
+The [p10 dual profile](recipes/p10-dual.json) is the reference. [Results](LOG.md#p10-dual-on-four-sparks) include the separate lifecycle check, matched prose and prefix-reuse screens.
+
+- Separate prefill history from prompt difficulty. Repeat fresh two-chat pairs with and without a preceding long prefill, reverse arm order, and compare acceptance, correct completions per wall time, response lengths and per-stream delivery gaps.
+- Validate prefix reuse on representative long tool histories before changing any client behavior. Keep required edits and retention rules intact.
+
+Only one loaded engine and one experiment at a time. The notes below are historical hypotheses, not current launch instructions.
+
+## Historical reviewer notes (2026-12-11)
 
 ## After round 9
 

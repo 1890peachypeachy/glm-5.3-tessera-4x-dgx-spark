@@ -149,3 +149,30 @@ C8 varied considerably. Not evidence of a matched gr8 win or production readines
 ## Round 13e — thinking toggle, paired arithmetic diagnostic
 
 0004, same ten run-1 reasoning fixtures, temperature zero, 1536 completion tokens both sides. Exact stripped visible answer, stop required, no tool calls. Unlike the 192-token baseline, this diagnostic permits separate reasoning deltas. OFF then ON: 1/10 vs 9/10. ON then OFF: 10/10 vs 1/10. Repeated fixtures, not independent samples. First ON miss finished normally; cause unknown. First aborted probe excluded (drain lag); reruns required exact counts and idle drain. Not a production change or validation of tool compatibility.
+
+## p10 dual on four Sparks
+
+**2026-12-12.** Retained the [p10 dual profile](recipes/p10-dual.json). The deployment check and the performance experiments below were separate. No picker patch, pruning change or KFly-only switch was promoted.
+
+### Service lifecycle
+
+The dashboard backend started four ranks over two ARX FP8 rails. Engine load took 93.1 seconds **before** warm-up. The compatibility chat canary passed and the lane served traffic. On shutdown, the first process census raced rank exit: all four ranks had already stopped. The controller now waits and retries. A simulated race and an idempotent second down check passed; a second full start/stop cycle was not run. This verifies the operational path, not model quality or 256K correctness.
+
+### Matched prose screen
+
+Synthetic decision memos, temperature zero, reasoning off, 640 completion-token cap. C1 is median decode over six prompts per arm. Reverse-order C2 used four new prompts per arm in two overlapping pairs, KFly-only first, then dual. Both were run serially on the same four machines.
+
+| Metric | p10 dual | KFly-only |
+|---|---:|---:|
+| C1 decode (tok/s) | 36.11 | 36.57 |
+| C1 first visible token (s, median) | 0.419 | 0.382 |
+| C2 raw aggregate (tok/s) | 39.90 | 46.08 |
+| C2 decision and figures correct | 3/4 | 3/4 |
+| C2 also within 235–265 words | 2/4 | 1/4 |
+| C2 tokens from responses passing both gates / total wave seconds | 19.92 | 10.88 |
+
+The first two-chat pair had shown a much larger raw difference (17.16 vs 48.60 tok/s). The repeat did not reproduce that magnitude. Raw aggregate speed is not solo decode, and these narrow checks are not full prose grading. Neither arm demonstrated 50 tok/s solo or a reliable quality win.
+
+### Prefix reuse
+
+Four synthetic long-history follow-ups in ABBA order with matched token counts. Appending to unchanged history retained 98,303 cached tokens versus 49,162 after one mid-history token changed. Median first-visible latency was **0.318 s vs 35.951 s**; all four exact lookups passed. This measures saved prefill work, not a faster kernel. The short replies are not decode benchmarks. No live pruning or retention settings changed.
